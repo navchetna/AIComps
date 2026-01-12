@@ -79,6 +79,9 @@ export LLM_SERVER_HOST_IP=localhost
 export LLM_SERVER_PORT=8000
 export LLM_MODEL_ID=llama-3.1-8b-instant
 
+# Root Directory for all document trees from parser
+export OUTPUT_DIR=$HOME/pdf-results
+
 # Dataprep service port (optional, defaults to 5000)
 export DATAPREP_PORT=5000
 ```
@@ -122,23 +125,22 @@ docker build -t navchetna/dataprep:latest --build-arg https_proxy=$https_proxy -
 ```
 
 ### Run Docker with CLI
-Note that the service assumes your PDF tree will be stored in the HOME directory under `$HOME/pdf-results`
 ```bash
-docker run -d --name="dataprep-qdrant-server" -v $HOME/pdf-results:/home/user/pdf-results --network=host -e http_proxy=$http_proxy -e https_proxy=$https_proxy -e no_proxy=$no_proxy -e DATAPREP_COMPONENT_NAME="OPEA_DATAPREP_QDRANT" -e LLM_SERVER_HOST_IP=$LLM_SERVER_HOST_IP -e LLM_SERVER_PORT=$LLM_SERVER_PORT -e LLM_MODEL_ID=$LLM_MODEL_ID  navchetna/dataprep:latest
+docker run -d --name="dataprep-qdrant-server" -v $HOME/pdf-results:/home/user/pdf-results --network=host -e http_proxy=$http_proxy -e https_proxy=$https_proxy -e no_proxy=$no_proxy -e DATAPREP_COMPONENT_NAME="OPEA_DATAPREP_QDRANT" -e LLM_SERVER_HOST_IP=$LLM_SERVER_HOST_IP -e LLM_SERVER_PORT=$LLM_SERVER_PORT -e LLM_MODEL_ID=$LLM_MODEL_ID -e OUTPUT_DIR=$OUTPUT_DIR navchetna/dataprep:latest
 ```
 
 #### Configure Custom Port for Docker
 
 To run the service on a custom port (default is 5000):
 ```bash
-docker run -d --name="dataprep-qdrant-server" -v $HOME/pdf-results:/home/user/pdf-results --network=host -e http_proxy=$http_proxy -e https_proxy=$https_proxy -e no_proxy=$no_proxy -e DATAPREP_COMPONENT_NAME="OPEA_DATAPREP_QDRANT" -e LLM_SERVER_HOST_IP=$LLM_SERVER_HOST_IP -e LLM_SERVER_PORT=$LLM_SERVER_PORT -e LLM_MODEL_ID=$LLM_MODEL_ID -e DATAPREP_PORT=8080 navchetna/dataprep:latest
+docker run -d --name="dataprep-qdrant-server" -v $HOME/pdf-results:/home/user/pdf-results --network=host -e http_proxy=$http_proxy -e https_proxy=$https_proxy -e no_proxy=$no_proxy -e DATAPREP_COMPONENT_NAME="OPEA_DATAPREP_QDRANT" -e LLM_SERVER_HOST_IP=$LLM_SERVER_HOST_IP -e LLM_SERVER_PORT=$LLM_SERVER_PORT -e LLM_MODEL_ID=$LLM_MODEL_ID -e DATAPREP_PORT=8080 -e OUTPUT_DIR=$OUTPUT_DIR navchetna/dataprep:latest
 ```
 
 <!-- ### Run Docker with Docker Compose
 
 ```bash
 cd comps/dataprep/deployment/docker_compose
-docker compose -f compose_qdrant.yaml up -d
+docker compose -f compose.yaml up -d
 ``` -->
 
 ## Invoke Microservice
