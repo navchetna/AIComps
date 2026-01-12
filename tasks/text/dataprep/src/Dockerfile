@@ -21,6 +21,7 @@ RUN useradd -m -s /bin/bash user && \
     chown -R user:user /home/user
 
 COPY __init__.py /home/user/AIComps/__init__.py
+COPY tasks/__init__.py /home/user/AIComps/tasks/__init__.py
 COPY tasks/version.py /home/user/AIComps/tasks/version.py
 COPY tasks/cores /home/user/AIComps/tasks/cores
 COPY tasks/text/dataprep /home/user/AIComps/tasks/text/dataprep
@@ -28,10 +29,10 @@ COPY tasks/text/dataprep /home/user/AIComps/tasks/text/dataprep
 ARG uvpip='uv pip install --system --no-cache-dir'
 RUN pip install --no-cache-dir --upgrade pip setuptools uv && \
     $uvpip torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu && \
-    $uvpip -r /home/user/AIComps/tasks/text/dataprep/src/requirements-cpu.txt && \
+    $uvpip -r /home/user/AIComps/tasks/text/dataprep/src/requirements.txt && \
     $uvpip intel-extension-for-pytorch==2.8.0
 
-ENV PYTHONPATH="/home/user:${PYTHONPATH}"
+ENV PYTHONPATH="/home/user"
 ENV LD_PRELOAD="/lib/x86_64-linux-gnu/libtcmalloc.so.4"
 
 RUN mkdir -p /home/user/AIComps/tasks/text/dataprep/src/uploaded_files && chown -R user:user /home/user/AIComps/tasks/text/dataprep/src/uploaded_files

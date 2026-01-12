@@ -118,7 +118,7 @@ python opea_dataprep_microservice.py --port 8080
 cd ../../../../ # to the project root dir (AIComps)
 ```
 ```bash
-docker build -t navchetna/dataprep:latest --build-arg https_proxy=$https_proxy --build-arg http_proxy=$http_proxy -f tasks/text/dataprep/src/Dockerfile .
+docker build --network=host -t navchetna/dataprep:latest --build-arg https_proxy=$https_proxy --build-arg http_proxy=$http_proxy -f tasks/text/dataprep/src/Dockerfile .
 ```
 
 ### Run Docker with CLI
