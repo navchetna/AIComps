@@ -1,36 +1,63 @@
 # Copyright (C) 2024 Intel Corporation
 # SPDX-License-Identifier: Apache-2.0
 
-include:
-  - ../../../third_parties/qdrant/deployment/docker_compose/compose.yaml
+version: '3.8'
+
 services:
-  retriever:
-    image: ${REGISTRY:-opea}/retriever:${TAG:-latest}
-    container_name: retriever
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant-vectordb
     ports:
-      - "${RETRIEVER_PORT:-7000}:7000"
+      - "6333:6333"
+      - "6334:6334"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:6333/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - retriever-network
+
+  retriever:
+    build:
+      context: ../../../../
+      dockerfile: tasks/text/retrievers/src/Dockerfile
+      args:
+        http_proxy: ${http_proxy:-}
+        https_proxy: ${https_proxy:-}
+    image: navchetna/retriever:latest
+    container_name: retriever-qdrant-server
+    ports:
+      - "${RETRIEVER_PORT:-7000}:${RETRIEVER_PORT:-7000}"
     ipc: host
     environment:
-      no_proxy: ${no_proxy}
-      http_proxy: ${http_proxy}
-      https_proxy: ${https_proxy}
-      INDEX_NAME: ${INDEX_NAME}
-      HF_TOKEN: ${HF_TOKEN}
-      LOGFLAG: ${LOGFLAG:-False}
-    restart: unless-stopped
-
-  retriever-qdrant:
-    extends: retriever
-    container_name: retriever-qdrant
-    environment:
-      RETRIEVER_COMPONENT_NAME: ${RETRIEVER_COMPONENT_NAME:-OPEA_RETRIEVER_QDRANT}
-      QDRANT_HOST: ${QDRANT_HOST}
-      QDRANT_PORT: ${QDRANT_PORT}
-      QDRANT_INDEX_NAME: ${INDEX_NAME}
+      - http_proxy=${http_proxy:-}
+      - https_proxy=${https_proxy:-}
+      - no_proxy=${no_proxy:-}
+      - RETRIEVER_COMPONENT_NAME=OPEA_RETRIEVER_QDRANT
+      - INDEX_NAME=${INDEX_NAME:-rag-qdrant}
+      - EMBED_DIMENSION=${EMBED_DIMENSION:-768}
+      - TEI_EMBEDDING_ENDPOINT=${TEI_EMBEDDING_ENDPOINT:-}
+      - RETRIEVER_PORT=${RETRIEVER_PORT:-7000}
+      - HF_TOKEN=${HF_TOKEN:-}
+      - EMBED_MODEL=${EMBED_MODEL:-BAAI/bge-base-en-v1.5}
     depends_on:
-      qdrant-vector-db:
+      qdrant:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:${RETRIEVER_PORT:-7000}/v1/health_check || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - retriever-network
 
 networks:
-  default:
+  retriever-network:
     driver: bridge
