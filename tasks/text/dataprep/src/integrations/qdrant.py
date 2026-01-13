@@ -37,7 +37,7 @@ TEI_EMBEDDING_ENDPOINT = os.getenv("TEI_EMBEDDING_ENDPOINT", "")
 HF_TOKEN = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACEHUB_API_TOKEN", "")
 
 DEFAULT_COLLECTION_NAME = os.getenv("COLLECTION_NAME", "rag-qdrant")
-BASE_OUTPUTS_DIR = os.path.join(os.path.expanduser("~"), "pdf-results")
+BASE_OUTPUTS_DIR = os.getenv("OUTPUT_DIR", os.path.join(os.path.expanduser("~"), "pdf-results"))
 
 @OpeaComponentRegistry.register("OPEA_DATAPREP_QDRANT")
 class OpeaQdrantDataprep(OpeaComponent):
@@ -45,7 +45,7 @@ class OpeaQdrantDataprep(OpeaComponent):
 
     def __init__(self, name: str, description: str, config: dict = None):
         super().__init__(name, ServiceType.DATAPREP.name.lower(), description, config)
-        self.upload_folder = "./uploaded_files/"
+        self.upload_folder = BASE_OUTPUTS_DIR
         if TEI_EMBEDDING_ENDPOINT:
             if not HF_TOKEN:
                 raise HTTPException(
@@ -152,6 +152,7 @@ class OpeaQdrantDataprep(OpeaComponent):
         content_list = node_data.get("content", [])
         
         for item in content_list:
+            item = item.get("content", None) if isinstance(item, dict) else item
             if isinstance(item, str):
                 if self.is_table_markdown(item):
                     mock_node = Node(0, "Mock Table", "/tmp")
@@ -281,7 +282,7 @@ class OpeaQdrantDataprep(OpeaComponent):
         if not folder_name:
             folder_name = os.path.splitext(os.path.basename(filename))[0]
 
-        folder_path = os.path.join(BASE_OUTPUTS_DIR, user, 'outputs', folder_name)
+        folder_path = os.path.join(BASE_OUTPUTS_DIR, user, folder_name)
         json_tree_path = os.path.join(folder_path, 'output_tree.json')
 
         print("Folder path: ", folder_path)

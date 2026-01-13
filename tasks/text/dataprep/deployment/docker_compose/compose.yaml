@@ -1,58 +1,68 @@
 # Copyright (C) 2024 Intel Corporation
 # SPDX-License-Identifier: Apache-2.0
 
-
-include:
-  - ../../../third_parties/qdrant/deployment/docker_compose/compose.yaml
-  - ../../../third_parties/vllm/deployment/docker_compose/compose.yaml
+version: '3.8'
 
 services:
-
-  dataprep-qdrant:
-    image: ${REGISTRY:-opea}/dataprep:${TAG:-latest}
-    container_name: dataprep-qdrant-server
-    depends_on:
-      qdrant-vector-db:
-        condition: service_healthy
-      tei-embedding-serving:
-        condition: service_healthy
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant-vectordb
     ports:
-      - "${DATAPREP_PORT:-5000}:5000"
-    ipc: host
-    environment:
-      no_proxy: ${no_proxy}
-      http_proxy: ${http_proxy}
-      https_proxy: ${https_proxy}
-      DATAPREP_COMPONENT_NAME: "OPEA_DATAPREP_QDRANT"
-      QDRANT_HOST: ${QDRANT_HOST}
-      QDRANT_PORT: ${QDRANT_PORT}
-      COLLECTION_NAME: ${COLLECTION_NAME}
-      TEI_EMBEDDING_ENDPOINT: ${TEI_EMBEDDING_ENDPOINT}
-      HF_TOKEN: ${HF_TOKEN}
+      - "6333:6333"
+      - "6334:6334"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:5000/v1/health_check || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:6333/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - dataprep-network
+
+  dataprep:
+    build:
+      context: ../../../../
+      dockerfile: tasks/text/dataprep/src/Dockerfile
+      args:
+        http_proxy: ${http_proxy:-}
+        https_proxy: ${https_proxy:-}
+    image: navchetna/dataprep:latest
+    container_name: dataprep-qdrant-server
+    ports:
+      - "${DATAPREP_PORT:-5000}:${DATAPREP_PORT:-5000}"
+    environment:
+      - http_proxy=${http_proxy:-}
+      - https_proxy=${https_proxy:-}
+      - no_proxy=${no_proxy:-}
+      - COLLECTION_NAME=${COLLECTION_NAME:-rag-qdrant}
+      - DATAPREP_COMPONENT_NAME=OPEA_DATAPREP_QDRANT
+      - LLM_SERVER_HOST_IP=${LLM_SERVER_HOST_IP:-localhost}
+      - LLM_SERVER_PORT=${LLM_SERVER_PORT:-8000}
+      - LLM_MODEL_ID=${LLM_MODEL_ID:-llama-3.1-8b-instant}
+      - LLM_USE_MODEL_PARAM=${LLM_USE_MODEL_PARAM:-false}
+      - OUTPUT_DIR=/home/user/pdf-results
+      - DATAPREP_PORT=${DATAPREP_PORT:-5000}
+      - EMBED_MODEL=${EMBED_MODEL:-BAAI/bge-base-en-v1.5}
+      - TEI_EMBEDDING_ENDPOINT=${TEI_EMBEDDING_ENDPOINT:-}
+      - HF_TOKEN=${HF_TOKEN:-}
+    volumes:
+      - ${HOME}/pdf-results:/home/user/pdf-results
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:${DATAPREP_PORT:-5000}/v1/health_check || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10
     restart: unless-stopped
-
-  dataprep-qdrant-offline:
-    extends: dataprep-qdrant
-    depends_on:
-      qdrant-vector-db:
-        condition: service_healthy
-      tei-embedding-serving:
-        condition: service_healthy
-    environment:
-      HF_HUB_OFFLINE: 1
-      # Use non-existing proxy to mimic air gapped environment
-      no_proxy: localhost,127.0.0.1,${offline_no_proxy}
-      http_proxy: http://localhost:7777
-      https_proxy: http://localhost:7777
-    volumes:
-      - "${DATA_PATH:-./data}:/data"
+    networks:
+      - dataprep-network
 
 networks:
-  default:
+  dataprep-network:
     driver: bridge
-  opensearch-net:
