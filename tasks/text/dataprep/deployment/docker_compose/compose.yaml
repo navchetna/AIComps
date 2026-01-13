@@ -1,8 +1,6 @@
 # Copyright (C) 2024 Intel Corporation
 # SPDX-License-Identifier: Apache-2.0
 
-version: '3.8'
-
 services:
   qdrant:
     image: qdrant/qdrant:latest
@@ -14,23 +12,18 @@ services:
       nofile:
         soft: 65536
         hard: 65536
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:6333/health || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
     restart: unless-stopped
     networks:
-      - dataprep-network
+      - rag
 
   dataprep:
     build:
-      context: ../../../../
+      context: ../../../../../
       dockerfile: tasks/text/dataprep/src/Dockerfile
       args:
         http_proxy: ${http_proxy:-}
         https_proxy: ${https_proxy:-}
-    image: navchetna/dataprep:latest
+    image: dataprep:latest
     container_name: dataprep-qdrant-server
     ports:
       - "${DATAPREP_PORT:-5000}:${DATAPREP_PORT:-5000}"
@@ -50,19 +43,17 @@ services:
       - TEI_EMBEDDING_ENDPOINT=${TEI_EMBEDDING_ENDPOINT:-}
       - HF_TOKEN=${HF_TOKEN:-}
     volumes:
-      - ${HOME}/pdf-results:/home/user/pdf-results
-    depends_on:
-      qdrant:
-        condition: service_healthy
+      - ${OUTPUT_DIR}:/home/user/pdf-results
+      - /home/sdp/ritik/.cache/huggingface/hub:/root/.cache/huggingface/hub
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:${DATAPREP_PORT:-5000}/v1/health_check || exit 1"]
+      test: ["CMD", "curl", "-f", "http://localhost:${DATAPREP_PORT:-5000}/v1/health_check"]
       interval: 10s
       timeout: 5s
       retries: 10
     restart: unless-stopped
     networks:
-      - dataprep-network
+      - rag
 
 networks:
-  dataprep-network:
+  rag:
     driver: bridge

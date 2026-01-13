@@ -13,7 +13,6 @@ cp .env.example .env
 ```
 
 Edit `.env` file with your specific values:
-- Set `HOME` to your home directory path
 - Configure LLM service endpoints (host, port, model ID)
 - Set proxy settings if needed
 - Configure other optional parameters
