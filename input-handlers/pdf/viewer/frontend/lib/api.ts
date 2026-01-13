@@ -93,7 +93,7 @@ export const getImageUrl = (documentId: string, imageName: string): string => {
  */
 export const getPdfUrl = (documentId: string): string => {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
-  return `${baseUrl}/pdfs/${documentId}.pdf`;
+  return `${baseUrl}/pdfs/${documentId}/${documentId}.pdf`;
 };
 
 // ============ AUTHENTICATION APIs ============
