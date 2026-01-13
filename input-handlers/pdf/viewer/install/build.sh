@@ -67,6 +67,7 @@ echo "Building frontend image: ${FRONTEND_IMAGE}"
 sudo docker build \
     -t "${FRONTEND_IMAGE}" \
     ${USE_PROXY} \
+    --build-arg NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-http://localhost:5001}" \
     -f "${FRONTEND_DIR}/Dockerfile" \
     "${FRONTEND_DIR}"
 
