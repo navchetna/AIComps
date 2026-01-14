@@ -282,7 +282,7 @@ class OpeaQdrantDataprep(OpeaComponent):
         if not folder_name:
             folder_name = os.path.splitext(os.path.basename(filename))[0]
 
-        folder_path = os.path.join(BASE_OUTPUTS_DIR, user, folder_name)
+        folder_path = os.path.join(BASE_OUTPUTS_DIR, user, "outputs", folder_name)
         json_tree_path = os.path.join(folder_path, 'output_tree.json')
 
         print("Folder path: ", folder_path)
