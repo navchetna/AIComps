@@ -26,7 +26,7 @@ COPY tasks/text/retrievers /home/user/AIComps/tasks/text/retrievers
 ARG uvpip='uv pip install --system --no-cache-dir'
 RUN pip install --no-cache-dir --upgrade pip setuptools uv && \
     $uvpip torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu; \
-    $uvpip -r /home/user/AIComps/tasks/text/retrievers/src/requirements-cpu.txt;
+    $uvpip -r /home/user/AIComps/tasks/text/retrievers/src/requirements.txt;
 
 ENV PYTHONPATH=/home/user
 

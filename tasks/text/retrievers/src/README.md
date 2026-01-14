@@ -59,26 +59,7 @@ For local development without Docker, follow these steps:
 Install the retriever-specific dependencies:
 ```bash
 cd AIComps/tasks/text/retrievers
-uv pip install -r src/requirements-cpu.txt
-```
-
-### Setup Environment Variables
-
-Before running the service, configure the required environment variables:
-
-```bash
-export no_proxy=${your_no_proxy}
-export http_proxy=${your_http_proxy}
-export https_proxy=${your_https_proxy}
-
-export EMBED_DIMENSION=768
-export INDEX_NAME=rag-qdrant
-
-# Optional: TEI Embedding endpoint
-export TEI_EMBEDDING_ENDPOINT="http://localhost:6060"
-
-# Retriever service port (optional, defaults to 7000)
-export RETRIEVER_PORT=7000
+uv pip install -r src/requirements.txt
 ```
 
 ### Run the Microservice
@@ -122,14 +103,14 @@ docker build -t navchetna/retriever:latest --build-arg https_proxy=$https_proxy 
 ### Run Docker with CLI
 
 ```bash
-docker run -d --name="retriever-qdrant-server" -p 7000:7000 --ipc=host -e http_proxy=$http_proxy -e https_proxy=$https_proxy -e no_proxy=$no_proxy -e RETRIEVER_COMPONENT_NAME="OPEA_RETRIEVER_QDRANT" -e TEI_EMBEDDING_ENDPOINT=$TEI_EMBEDDING_ENDPOINT navchetna/retriever:latest
+docker run --rm -d --name="retriever-qdrant-server" -p 7000:7000 --ipc=host -e http_proxy=$http_proxy -e https_proxy=$https_proxy -e no_proxy=$no_proxy -e RETRIEVER_COMPONENT_NAME="OPEA_RETRIEVER_QDRANT" -e TEI_EMBEDDING_ENDPOINT=$TEI_EMBEDDING_ENDPOINT navchetna/retriever:latest
 ```
 
 #### Configure Custom Port for Docker
 
 To run the service on a custom port (default is 7000):
 ```bash
-docker run -d --name="retriever-qdrant-server" -p 8080:8080 --ipc=host -e http_proxy=$http_proxy -e https_proxy=$https_proxy -e no_proxy=$no_proxy -e RETRIEVER_COMPONENT_NAME="OPEA_RETRIEVER_QDRANT" -e TEI_EMBEDDING_ENDPOINT=$TEI_EMBEDDING_ENDPOINT -e RETRIEVER_PORT=8080 navchetna/retriever:latest
+docker run --rm -d --name="retriever-qdrant-server" -p 8080:8080 --ipc=host -e http_proxy=$http_proxy -e https_proxy=$https_proxy -e no_proxy=$no_proxy -e RETRIEVER_COMPONENT_NAME="OPEA_RETRIEVER_QDRANT" -e TEI_EMBEDDING_ENDPOINT=$TEI_EMBEDDING_ENDPOINT -e RETRIEVER_PORT=8080 navchetna/retriever:latest
 ```
 
 <!-- ### Run Docker with Docker Compose
