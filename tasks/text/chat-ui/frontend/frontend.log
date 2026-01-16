@@ -1,0 +1,126 @@
+nohup: ignoring input
+127.0.0.1 - - [14/Jan/2026 03:22:07] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:22:08] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:22:08] "GET /style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 03:22:09] "GET /assets/user.png HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 03:22:09] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 03:22:09] "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 03:22:09] "GET /assets/menu.png HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 03:22:10] "GET /script.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:22:11] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 03:22:11] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 03:22:19] "GET /assets/agent.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:41:48] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:41:49] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:41:49] "GET /assets/user.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:41:49] "GET /assets/menu.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:41:51] "GET /script.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:41:52] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 03:41:52] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 03:42:15] "GET /assets/agent.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:12] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:13] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:13] "GET /assets/menu.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:13] "GET /assets/user.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:14] "GET /script.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:15] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 04:16:15] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 04:16:24] "GET /assets/agent.png HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 07:34:44] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:34:45] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:34:45] "GET /assets/menu.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:34:45] "GET /assets/user.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:34:46] "GET /script.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:45:18] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 07:45:37] "GET /assets/agent.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:55:21] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 08:26:25] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 08:26:26] "GET /style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 08:26:26] "GET /assets/menu.png HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 08:26:26] "GET /assets/user.png HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 08:26:27] "GET /script.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 08:26:32] "GET /assets/agent.png HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 20:32:55] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 20:32:56] "GET /style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 20:32:56] "GET /assets/menu.png HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 20:32:58] "GET /assets/user.png HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 20:32:58] "GET /script.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 20:33:01] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 20:33:01] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 20:34:14] "GET /assets/agent.png HTTP/1.1" 304 -
+127.0.0.1 - - [14/Jan/2026 20:34:55] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 20:34:55] "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 20:35:14] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:35:15] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:35:17] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 20:35:17] "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 20:35:17] "GET /assets/user.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:35:17] "GET /assets/menu.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:35:17] "GET /script.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:35:20] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 20:35:20] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 20:55:53] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:55:54] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:55:54] "GET /assets/user.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:55:54] "GET /assets/menu.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:55:54] "GET /script.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:55:56] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 20:55:56] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 20:56:01] "GET /assets/agent.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:07:49] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:07:49] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:07:49] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:07:50] "GET /assets/menu.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:07:50] "GET /assets/user.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:07:51] "GET /script.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:07:52] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 21:07:52] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 21:30:53] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 21:30:53] "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 21:34:25] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:26] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:26] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:27] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 21:34:27] "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 21:34:27] "GET /assets/user.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:27] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:27] "GET /assets/menu.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:28] "GET /script.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:29] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 21:34:29] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 21:34:45] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:45] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:45] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:45] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:45] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:46] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:46] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:47] "GET /assets/menu.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:47] "GET /assets/user.png HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:47] "GET /script.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 21:34:48] code 404, message File not found
+127.0.0.1 - - [14/Jan/2026 21:34:48] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Jan/2026 22:39:44] "GET /assets/agent.png HTTP/1.1" 304 -
+127.0.0.1 - - [15/Jan/2026 08:29:55] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:29:56] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:29:56] "GET /assets/menu.png HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:29:56] "GET /assets/user.png HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:29:57] "GET /script.js HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:29:58] code 404, message File not found
+127.0.0.1 - - [15/Jan/2026 08:29:58] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [15/Jan/2026 08:32:27] "GET /assets/agent.png HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:30:57] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:30:58] "GET /style.css HTTP/1.1" 304 -
+127.0.0.1 - - [15/Jan/2026 20:30:58] "GET /assets/menu.png HTTP/1.1" 304 -
+127.0.0.1 - - [15/Jan/2026 20:30:58] "GET /assets/user.png HTTP/1.1" 304 -
+127.0.0.1 - - [15/Jan/2026 20:30:59] "GET /script.js HTTP/1.1" 304 -
+127.0.0.1 - - [15/Jan/2026 20:31:00] code 404, message File not found
+127.0.0.1 - - [15/Jan/2026 20:31:00] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [15/Jan/2026 20:31:03] "GET /assets/agent.png HTTP/1.1" 304 -
+127.0.0.1 - - [15/Jan/2026 20:32:12] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:32:13] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:32:13] "GET /assets/menu.png HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:32:13] "GET /assets/user.png HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:32:14] "GET /script.js HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:32:15] code 404, message File not found
+127.0.0.1 - - [15/Jan/2026 20:32:15] "GET /favicon.ico HTTP/1.1" 404 -

@@ -1,0 +1,85 @@
+nohup: ignoring input
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5431
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 352-047-454
+127.0.0.1 - - [14/Jan/2026 03:22:17] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:22:18] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:22:19] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:22:21] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:24:22] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:24:24] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:24:25] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:24:26] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:24:38] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:24:40] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:24:41] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:24:42] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:28:37] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:28:40] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:28:41] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:28:42] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:42:11] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:42:14] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:42:15] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 03:42:17] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:21] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:23] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:24] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:25] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:39] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:42] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:43] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 04:16:44] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:45:33] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:45:36] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:45:37] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:45:38] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:46:17] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:46:20] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:46:21] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 07:46:22] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 08:26:29] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 08:26:31] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 08:26:32] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 08:26:34] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 08:26:44] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 08:26:46] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 08:26:47] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 08:26:48] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:55:58] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:56:00] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:56:01] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [14/Jan/2026 20:56:02] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:32:24] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:32:26] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:32:27] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:32:29] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:32:58] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:32:59] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:33:00] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:33:01] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:35:18] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:35:19] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:35:20] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:35:22] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:36:52] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:36:53] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:36:54] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:36:55] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:40:43] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:40:44] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:40:45] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 08:40:47] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:32:16] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:32:18] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:32:19] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:32:20] "POST /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:36:11] "OPTIONS /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:36:13] "POST /api/retrieval HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:36:14] "OPTIONS /api/vllm HTTP/1.1" 200 -
+127.0.0.1 - - [15/Jan/2026 20:36:15] "POST /api/vllm HTTP/1.1" 200 -
