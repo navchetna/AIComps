@@ -22,6 +22,12 @@ results*
 *venv*
 upload*
 
+
+*__pycache__/
+*.pyc
+*pytest_cache/
+*uploads/
+
 # Distribution / packaging
 .Python
 build/
