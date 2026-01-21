@@ -28,8 +28,8 @@ services:
 
   app:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: deployment/Dockerfile
     container_name: knowledge-graph-api
     ports:
       - "6000:6000"

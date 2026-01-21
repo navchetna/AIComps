@@ -28,7 +28,6 @@ upload*
 *pytest_cache/
 *uploads/
 
-
 # Distribution / packaging
 .Python
 build/
