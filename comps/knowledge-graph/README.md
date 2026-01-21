@@ -177,4 +177,3 @@ uvicorn app.main:app --reload
 
 
 ---
-Use py2neo for making things easier, wherever applicable.
