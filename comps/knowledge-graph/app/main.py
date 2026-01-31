@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from endpoints.ingest import router as ingest_router
 from endpoints.query import router as query_router
 from endpoints.ingest_json import router as ingest_json_router
+from endpoints.ingest_file import router as ingest_file_router
 import logging
 
 # Configure logging
@@ -32,6 +33,7 @@ app.add_middleware(
 # Include routers
 app.include_router(ingest_router, tags=["Ingest"])
 app.include_router(ingest_json_router, tags=["Ingest JSON"])
+app.include_router(ingest_file_router, tags=["Ingest File"])
 app.include_router(query_router, tags=["Query"])
 
 
@@ -45,6 +47,7 @@ async def root():
             "ingest": "/ingest",
             "ingest_json": "/ingest_json",
             "ingest_json_file": "/ingest_json_file",
+            "ingest_file": "/ingest_file",
             "query": "/query",
             "explore": "/graph/explore",
             "health": "/health",
