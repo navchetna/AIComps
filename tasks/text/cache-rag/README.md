@@ -1,4 +1,4 @@
-# Q/A Generation + Search Backend
+# RAG with Cache
 
 ## 1) Python setup
 - Install Python 3.10+.
@@ -83,4 +83,5 @@ Searches existing Q/A pairs using semantic similarity.
 ## 8) Notes
 - The LLM service must be running at `LLM_BASE_URL` with `/v1/chat/completions` support.
 - All LLM prompts expect JSON-only responses for robust parsing.
+
 
