@@ -1,0 +1,34 @@
+{
+  "user": "jio-chat",
+  "cache_found": "yes",
+  "summary_using_llm_for_cache": "yes",
+  "llm_call_for_rag": "no",
+  "results": [
+    {
+      "question": "What is the accessibility feature of The Cube?",
+      "answer": "The Cube features an Assisted Listening system with infrared emitters to support hearing-impaired guests.",
+      "similarity": 0.7603743621740497,
+      "count": 28
+    },
+    {
+      "question": "What are the seating styles in The Cube?",
+      "answer": "The Cube supports arena, thrust, and end-stage seating configurations, providing flexibility for various performances.",
+      "similarity": 0.7102058549386604,
+      "count": 20
+    },
+    {
+      "question": "What is The Cube's seating capacity?",
+      "answer": "The Cube has a seating capacity of 125 seats, a versatile black-box style platform for new-age and conversational art forms.",
+      "similarity": 0.7043261339248216,
+      "count": 44
+    },
+    {
+      "question": "What is the multimedia integration in The Cube?",
+      "answer": "The Cube is equipped with a Panasonic Laser projection system and a fully integrated video production setup.",
+      "similarity": 0.6933578516381688,
+      "count": 26
+    }
+  ],
+  "final_summary": "The Cube is a versatile performance venue featuring an Assisted Listening system, flexible seating configurations, and a black-box style platform. It can accommodate 125 seats, supporting various art forms, including new-age and conversational performances.",
+  "response_time_seconds": 2.738
+}

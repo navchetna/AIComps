@@ -1,0 +1,32 @@
+{
+  "user": "jio-chat",
+  "cache_found": "no",
+  "summary_using_llm_for_cache": "no",
+  "llm_call_for_rag": "yes",
+  "results": [],
+  "final_summary": "**The Cube** is a versatile, black-box style platform within the Nita Mukesh Ambani Cultural Centre (NMACC). It features a 125-seat capacity, supports various seating configurations, and is equipped with a Panasonic Laser projection system and integrated video production setup.",
+  "rag_docs": [
+    {
+      "text": "- **Telescopic Seating**: A flexible seating system allows the ground and mezzanine levels to quickly transform for diverse show requirements.\n- **Tension Wire Grid**: The ceiling is fitted with a **tension wire grid**, the only one of its kind in India, allowing technicians to rig and adjust lighting while rehearsals continue below.\n- **Acoustics**: Features a custom-colored Dolby Atmos system with d&b Vi10P point source speakers and integrated video recording setups.\n# **IV. The Cube: Emerging Artist Incubator**\nA versatile black-box style platform for new-age and conversational art forms with a capacity of 125 seats.",
+      "metadata": {
+        "user": "jio-bot",
+        "filename": "NMACC"
+      }
+    },
+    {
+      "text": "- **Seating Styles**: Supports arena, thrust, and end-stage seating configurations.\n- **Multimedia Integration**: Equipped with a **Panasonic Laser projection system** and a fully integrated video production setup.\n- **Accessibility**: Features an **Assisted Listening system** with infrared emitters to support hearing-impaired guests.\n- **Connectivity**: Fully 5G enabled to support seamless live streaming and techintegrated performances.\n# **V. The Art House: Multi-Storey Visual Arts Space**\nA dedicated four-storey art complex spanning **16,000 sq. ft.**, built to global museum standards.",
+      "metadata": {
+        "user": "jio-bot",
+        "filename": "NMACC"
+      }
+    },
+    {
+      "text": "# **NMACC**\n# **I. Founder's Vision & Leadership**\nThe Nita Mukesh Ambani Cultural Centre (NMACC) is a premier multi-disciplinary arts space in Mumbai, envisioned by **Smt. Nita M. Ambani** to preserve and promote Indian arts while bridging the cultural gap with the world.\n- **Philosophical Core**: The Centre is an \"ode to the nation,\" built to nurture talent and bring together global and local communities.\n- **Design Influence**: Developed by **TVS Design** in collaboration with **Theatre Projects Consultants**, the architecture integrates the lotus motif throughout the precinct.\n# **II. The Grand Theatre: Performing Arts Marvel**\nModelled after the iconic **Dolby Theatre in Hollywood**, this 2,000-seat venue is India's most technologically advanced theatre.",
+      "metadata": {
+        "user": "jio-bot",
+        "filename": "NMACC"
+      }
+    }
+  ],
+  "response_time_seconds": 3.8
+}
