@@ -42,7 +42,6 @@ sudo apt-get update
 sudo apt-get install -y google-perftools
 ```
 
-
 ### 1.2 - Locate the Shared Library
 
 After installation, confirm the path to the TCMalloc shared library. The exact path depends on your system architecture and distribution.
@@ -104,7 +103,7 @@ python -c "import torch; print(torch.__version__)"
 **Via uv (CPU-only, recommended):**
 
 ```bash
-uv pip install intel_extension_for_pytorch 
+uv pip install intel_extension_for_pytorch
 ```
 
 **Via conda:**
@@ -195,6 +194,239 @@ with torch.no_grad(), torch.cpu.amp.autocast():
     output = traced_model(input_data)
 ```
 
+#### How `sample_input` Works
+
+`torch.jit.trace` works by running a single forward pass with concrete tensor inputs and recording every operation that executes. The resulting graph is therefore baked to the structure of that pass. Understanding what `sample_input` must satisfy is critical to getting correct and reusable traced models.
+
+**Shape and dtype must match production inputs.** The tracer records operations against the exact tensor dimensions it observes. If your model will see images of shape `(1, 3, 224, 224)` at inference time, trace with exactly that shape. Tracing with a mismatched shape (e.g. `(1, 3, 64, 64)`) can silently produce a graph that errors or gives wrong results on the real shape.
+
+**Values inside the tensor do not matter — only shape and dtype.** The tracer does not look at numeric values; it traces the computation graph. You can use `torch.rand`, `torch.zeros`, or any other generator. Random data is the standard practice and avoids accidentally encoding a real input into the graph.
+
+**Trace with the maximum expected sequence or spatial length.** For models where certain dimensions (e.g. sequence length in a transformer, or spatial size in a detector) may vary at runtime, trace with the **largest size** you expect. Smaller inputs fed to the traced graph will generally work; larger ones will fail.
+
+**Data-dependent control flow will not generalize.** If your model's `forward` contains `if` statements or loops whose branching depends on tensor values or shapes, the tracer will only record the branch that executed during tracing. It will not re-evaluate that branch at inference time. If your model contains such logic, isolate those sections and compile them with `torch.jit.script` instead, then call the scripted sub-module from within the traced graph.
+
+Here are concrete examples covering the common model input patterns:
+
+```python
+import torch
+
+# --- Single-input models (e.g. image classifiers) ---
+# Shape: (batch, channels, height, width)
+sample_input = torch.rand(1, 3, 224, 224)
+
+# --- Transformer / NLP models with token IDs and attention mask ---
+# Shape: (batch, sequence_length)
+input_ids      = torch.randint(0, 30000, (1, 512))    # token IDs; values don't matter for tracing
+attention_mask = torch.ones(1, 512, dtype=torch.long)  # all positions attended
+sample_input   = (input_ids, attention_mask)           # tuple because forward() takes two args
+
+# --- Models that also require a token-type or segment tensor ---
+token_type_ids = torch.zeros(1, 512, dtype=torch.long)
+sample_input   = (input_ids, attention_mask, token_type_ids)
+
+# --- Object detection models (e.g. two-stage detectors) ---
+# Image tensor + list of region proposals or target metadata
+image   = torch.rand(1, 3, 800, 1333)                                          # typical detection resolution
+targets = [{"boxes": torch.rand(10, 4), "labels": torch.randint(0, 90, (10,))}]
+sample_input = (image, targets)
+```
+
+#### Tracing and Freezing the Model
+
+Once you have a correctly shaped `sample_input`, apply IPEX optimization first, then trace. Freezing the graph afterwards locks in all constant weights and enables a final round of operator folding.
+
+
+#### Saving and Loading a Traced Model
+
+A traced and frozen model can be serialised to disk and reloaded without requiring the original model class definition at runtime.
+
+```python
+# Save
+torch.jit.save(traced_model, "model_traced.pt")
+
+# Load in a separate process — no model class import needed
+loaded = torch.jit.load("model_traced.pt")
+loaded.eval()
+
+with torch.no_grad(), torch.cpu.amp.autocast():
+    output = loaded(input_data)
+```
+
+#### Validating the Traced Graph
+
+Verify that the traced model produces outputs numerically equivalent to the eager model. Run both on identical inputs and compare:
+
+```python
+model.eval()
+traced_model.eval()
+
+with torch.no_grad():
+    eager_out  = model(sample_input)
+    traced_out = traced_model(sample_input)
+
+    # Use atol/rtol appropriate for BF16 if mixed precision is enabled
+    assert torch.allclose(eager_out, traced_out, atol=1e-2, rtol=1e-2), \
+        "Traced model output diverges from eager model"
+```
+
+---
+
+## Profiling and Verification
+
+### PyTorch Profiler
+
+The PyTorch Profiler lets you instrument your inference or training loop to identify which operators consume the most CPU time, measure memory allocation patterns, and export a full timeline trace. On Intel Xeon this is the primary way to confirm that IPEX optimizations and AMX dispatch are actually taking effect.
+
+#### Basic Operator-Level Profiling
+
+Wrap your forward pass inside the `torch.profiler.profile` context manager. After the block exits, print a ranked summary sorted by total CPU time:
+
+```python
+import torch
+from torch.profiler import profile, ProfilerActivity
+
+model.eval()
+
+# Use a few warm-up runs before the profiled pass so that
+# any lazy initialization (weight prepacking, JIT compilation)
+# does not skew the numbers.
+with torch.no_grad():
+    for _ in range(3):
+        _ = model(sample_input)
+
+# Profiled run
+with torch.no_grad(), \
+     profile(activities=[ProfilerActivity.CPU],
+             record_shapes=True,
+             with_flops=True) as prof:
+    output = model(sample_input)
+
+# Print the top operators by total CPU time
+print(prof.key_averages().table(sort_by="cpu_time_total", max_rows=20))
+```
+
+#### Profiling a Training Loop with Scheduling
+
+For long-running training jobs, profiling every iteration is expensive and produces enormous trace files. Use a `schedule` to capture only a representative window — typically a few iterations of warm-up followed by a short recording burst:
+
+```python
+import torch
+from torch.profiler import profile, ProfilerActivity, schedule
+
+def trace_handler(prof):
+    # Called at the end of each scheduled cycle
+    prof.export_chrome_trace(f"trace_{prof.step_num}.json")
+
+model.train()
+optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+
+with profile(
+    activities=[ProfilerActivity.CPU],
+    schedule=schedule(wait=2, warmup=2, active=3, repeat=1),
+    on_trace_ready=trace_handler,
+    record_shapes=True,
+    with_flops=True
+) as prof:
+    for step, (data, label) in enumerate(dataloader):
+        with torch.cpu.amp.autocast():
+            output = model(data)
+            loss = criterion(output, label)
+
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+        prof.step()  # signal the end of one iteration to the scheduler
+```
+
+The `schedule` parameters control the profiling window:
+
+| Parameter | Role |
+|---|---|
+| `wait` | Number of iterations to skip entirely before any recording begins. |
+| `warmup` | Number of iterations to run the profiler in the background (events are collected but discarded). Lets the runtime settle. |
+| `active` | Number of iterations to actively record. This is the window that appears in the exported trace. |
+| `repeat` | How many full `wait → warmup → active` cycles to execute. Set to `1` for a single capture window. |
+
+#### Exporting and Viewing Traces
+
+Chrome trace format is the most portable export. Open the resulting `.json` file in Chrome's built-in trace viewer at `chrome://tracing`, or in any tool that understands the Chrome trace format (e.g. Perfetto).
+
+```python
+# Export after profiling is complete
+prof.export_chrome_trace("inference_trace.json")
+```
+
+Inside the trace you will see individual `aten::` operators on the CPU timeline. Operators that have been fused by IPEX (e.g. `aten::conv2d` + `aten::batch_norm` becoming a single fused call) will appear as a single wider block rather than two sequential ones. Look for operators executing in `bf16` — these are the ones dispatched to AMX.
+
+---
+
+### Monitoring AMX Utilisation with Intel Process Watch
+
+[Process Watch](https://github.com/intel/processwatch) is an Intel-provided utility that displays the real-time per-process instruction mix on the CPU. It categorises instructions into ISA extensions — SSE, AVX, AVX2, AVX-512, and AMX — so you can directly observe whether your workload is actually hitting the AMX execution units.
+
+#### Installation
+
+Process Watch must be compiled from source. It requires a Linux kernel with BTF (BPF Type Format) metadata, available in kernel 5.8.0 and later.
+
+```bash
+# 1. Clone the repository (--recursive is required for submodules)
+git clone --recursive https://github.com/intel/processwatch.git
+cd processwatch
+
+# 2. Install build dependencies (Ubuntu 20.04+)
+sudo apt-get update
+sudo apt-get install -y libelf-dev cmake clang llvm llvm-dev
+
+# 3. Build
+./build.sh
+```
+
+On CentOS / RHEL, replace the apt step with:
+
+```bash
+sudo yum install -y cmake bpftool clang llvm-toolset ncurses-devel
+```
+
+> **Kernel requirement:** The file `/sys/kernel/btf/vmlinux` must exist on your system. If it does not, your kernel lacks BTF metadata and you will need to upgrade or recompile with `CONFIG_DEBUG_INFO_BTF=y`.
+
+#### Running Process Watch Alongside Your Workload
+
+Start Process Watch in one terminal and your PyTorch inference script in another. Process Watch refreshes every two seconds by default and shows the instruction-category breakdown for every active process.
+
+```bash
+# Terminal 1 — start monitoring
+./processwatch
+
+# Terminal 2 — run your optimised inference
+LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libtcmalloc.so" python inference.py
+```
+
+In the Process Watch output, locate the row for your Python process. The columns you care about are:
+
+| Column | Meaning |
+|---|---|
+| **AVX-512** | Instructions using the 512-bit vector units. oneDNN falls back to these when AMX is not available or not applicable. |
+| **AMX** | Instructions executing on the Advanced Matrix Extension tiles. A healthy IPEX + BF16 workload on a 4th-Gen+ Xeon should show significant AMX activity here during matrix-heavy layers (convolutions, GEMMs). |
+
+If the AMX column stays at zero while you expect it to be active, refer to the section below on disabling AMX to confirm whether AMX is being capped by an environment variable.
+
+#### Disabling AMX for Comparison or Debugging
+
+You can force oneDNN (the backend used by both PyTorch and IPEX for linear-algebra kernels) to cap its ISA selection at AVX-512 BF16, which effectively disables all AMX dispatch. This is useful for A/B benchmarking — run the same workload once with AMX and once without, and compare both the wall-clock time and the Process Watch instruction mix.
+
+```bash
+# Cap oneDNN at AVX-512 BF16 — AMX instructions will not be emitted
+export ONEDNN_MAX_CPU_ISA=AVX512_CORE_BF16
+
+python inference.py
+```
+
+Run Process Watch in parallel while this variable is set. The AMX column should drop to zero and AVX-512 activity should increase correspondingly, confirming that the environment variable is taking effect and that AMX was previously being used.
+
+---
+
 ## Quick Reference
 
 | Optimization | What It Does | Where to Apply |
@@ -204,4 +436,6 @@ with torch.no_grad(), torch.cpu.amp.autocast():
 | **`torch.cpu.amp.autocast()`** | Mixed-precision execution using AMX acceleration | Code - wrapping the forward pass |
 | **TorchScript freezing** | Enables deeper graph fusion for repeated inference | Code - after tracing the optimized model |
 | **`run_cpu` launcher** | Automates NUMA, affinity, and allocator configuration | CLI - replaces manual env setup |
-<!-- | **Intel OpenMP** | Improves multi-thread scheduling over GNU OpenMP | Environment (`LD_PRELOAD` + `KMP_*`) | -->
+| **PyTorch Profiler** | Identifies expensive operators and confirms fusion / BF16 dispatch | Code - context manager around forward pass |
+| **Process Watch** | Real-time per-process ISA instruction mix (SSE / AVX / AMX) | CLI - run alongside workload in separate terminal |
+| **`ONEDNN_MAX_CPU_ISA`** | Caps oneDNN ISA to AVX-512 BF16, disabling AMX for benchmarking | Environment variable |
