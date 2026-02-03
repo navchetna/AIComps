@@ -1,6 +1,6 @@
 # RAG with Cache
 
-<img width="663" height="376" alt="image" src="https://github.com/user-attachments/assets/b46f81ae-39f0-45e7-a6ff-0ec7d242e162" />
+<img width="554" height="313" alt="image" src="https://github.com/user-attachments/assets/a619d8cb-37b8-40f5-8f74-e4320248dda9" />
 
 
 ## 1) Python setup
@@ -86,6 +86,7 @@ Searches existing Q/A pairs using semantic similarity.
 ## 8) Notes
 - The LLM service must be running at `LLM_BASE_URL` with `/v1/chat/completions` support.
 - All LLM prompts expect JSON-only responses for robust parsing.
+
 
 
 
