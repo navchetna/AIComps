@@ -73,14 +73,8 @@ lscpu | grep "NUMA node(s):" | awk '{print $3}'
 git clone https://github.com/vllm-project/vllm.git
 cd vllm
 
-# Use the most stable version
-git fetch --tags
-git checkout v0.13.0
-
 # Build the image
 docker build -f docker/Dockerfile.cpu \
-    --build-arg VLLM_CPU_AVX512BF16=true \
-    --build-arg VLLM_CPU_AVX512VNNI=true \
     --tag vllm-cpu-env \
     --target vllm-openai .
 ```
