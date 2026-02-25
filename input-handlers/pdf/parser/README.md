@@ -73,7 +73,7 @@ Install TCMalloc for better memory utilization:
 ```bash
 sudo apt update
 sudo apt install google-perftools libgoogle-perftools-dev
-export LD_PRELOAD=/lib/x86_64-linux-gnu/libtcmalloc.so.4
+export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libtcmalloc.so.4
 ```
 
 ### 9. Expose this as an API
