@@ -35,14 +35,14 @@ docker run -d --rm -p 8000:8000 \
     --port 8000 \
     --limit-mm-per-prompt '{"image": 1}' \
     --mm-processor-cache-gb 0 \
-    --no-enable-prefix-caching \
+    --enable-prefix-caching \
     -tp 2
 ```
 
 > **Note — Tuning for your SKU:**
 >
 > - **`VLLM_CPU_OMP_THREADS_BIND`** — Defines which CPU cores each worker thread is pinned to. Each `|`-separated group maps to one TP worker. Set this based on your machine's NUMA topology (use `lscpu` or `numactl --hardware` to inspect available cores).
-> - **`--tp` (tensor parallelism)** — Controls how many workers the model is split across. This should match the number of core groups in `VLLM_CPU_OMP_THREADS_BIND`. For example, `--tp 2` with `"0-31|32-63"` assigns 32 cores to each of the 2 workers.
+> - **`-tp` (tensor parallelism)** — Controls how many workers the model is split across. This should match the number of core groups in `VLLM_CPU_OMP_THREADS_BIND`. For example, `-tp 2` with `"0-31|32-63"` assigns 32 cores to each of the 2 workers.
 >
 > Adjust both values to match the core count and NUMA layout of your specific instance/SKU for optimal performance.
 
