@@ -36,7 +36,7 @@ docker run -d --rm -p 8000:8000 \
     --limit-mm-per-prompt '{"image": 1}' \
     --mm-processor-cache-gb 0 \
     --no-enable-prefix-caching \
-    --tp 2
+    -tp 2
 ```
 
 > **Note — Tuning for your SKU:**
