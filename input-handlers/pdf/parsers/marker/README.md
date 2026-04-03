@@ -76,13 +76,20 @@ sudo apt install google-perftools libgoogle-perftools-dev
 export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libtcmalloc.so.4
 ```
 
-### 9. Expose this as an API
-Start the application
+### 9. Run for a single file or expose this as an API
+
+#### 1) Convert a single file
+
+```shell
+marker_single /path/to/file.pdf --user <your_username>
+```
+
+#### 2) Start the application
 ```bash
 marker_server --host=0.0.0.0 --port=8000
 ```
 
-Download a sample PDF to test
+  Download a sample PDF to test
 ```bash
 curl -O https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2024-05/intel-xeon-6-product-brief.pdf
 ```
@@ -150,12 +157,6 @@ I've included a streamlit app that lets you interactively try marker with some b
 pip install streamlit streamlit-ace
 marker_gui
 ``` -->
-
-## Convert a single file
-
-```shell
-marker_single /path/to/file.pdf --user <your_username>
-```
 
 ### 💡 Intel Extension for PyTorch (IPEX) Installation Note
 
