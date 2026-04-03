@@ -1,41 +1,49 @@
+import argparse
 import logging
 import time
 from pathlib import Path
 
 from docling.datamodel.base_models import ConversionStatus, InputFormat
-from docling.datamodel.pipeline_options import (
-    VlmPipelineOptions,
-)
+from docling.datamodel.pipeline_options import VlmPipelineOptions
 from docling.datamodel.pipeline_options_vlm_model import ApiVlmOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling.pipeline.vlm_pipeline import VlmPipeline
 
-# Change this to a local path or another URL if desired.
-# Note: using the default URL requires network access; if offline, provide a
-# local file path (e.g., Path("/path/to/file.pdf")).
-_log = logging.getLogger(__name__)
+from tree_parser.treeparser import extract_toc, save_toc, TreeParser
+from tree_parser.tree import Tree
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+logger = logging.getLogger(__name__)
 
 
-def main():
-    source = Path("/user-ervin/ervin/pdfs-dir/intel-xeon-6-product-brief.pdf")
+def print_toc(toc: list[dict]) -> None:
+    print("\n=== Table of Contents ===")
+    for entry in toc:
+        indent = "  " * (int(entry["level"]) - 1)
+        page_info = f"  (p. {entry['page']})" if entry.get("page") else ""
+        print(f"{indent}{entry['title']}{page_info}")
 
+
+def convert_with_vlm(pdf_path: Path, output_path: Path) -> None:
+    logger.info("Running VLM pipeline to generate markdown …")
     vlm_config = ApiVlmOptions(
         url="http://localhost:8000/v1/chat/completions",
         prompt="Convert this page to markdown.",
         response_format="markdown",
         params={
             "model": "lightonai/LightOnOCR-2-1B",
-            # "max_tokens": 4096,
         },
-        concurrency=64,
+        # concurrency=64,
         timeout=600,
     )
-
     pipeline_options = VlmPipelineOptions(
         vlm_options=vlm_config,
         enable_remote_services=True,
     )
-
     doc_converter = DocumentConverter(
         format_options={
             InputFormat.PDF: PdfFormatOption(
@@ -44,23 +52,50 @@ def main():
             ),
         }
     )
-    start_time = time.perf_counter()
     doc_converter.initialize_pipeline(InputFormat.PDF)
+    conv_result = doc_converter.convert(pdf_path)
+    assert conv_result.status == ConversionStatus.SUCCESS, f"VLM conversion failed: {conv_result.status}"
 
-    conv_result = doc_converter.convert(source)
-    assert conv_result.status == ConversionStatus.SUCCESS
-    end_time = time.perf_counter()
-    print(f"Pipeline completed in {end_time-start_time:.2f} seconds.")
-    
-    filename = source.stem
-    output_dir = Path("outputs/vlm")
-    output_dir.mkdir(parents=True, exist_ok=True)
-    
-    output_path = output_dir / f"{filename}.md"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as fp:
         fp.write(conv_result.document.export_to_markdown())
-    
-    print(f"Saved markdown to {output_path}")
+    logger.info("Saved markdown to %s", output_path)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Extract table of contents from a PDF.")
+    parser.add_argument("pdf", type=Path, help="Path to the input PDF file.")
+    parser.add_argument("-o", "--output-dir", type=Path, default=Path("outputs/toc"),
+                        help="Output directory (default: outputs/toc).")
+    args = parser.parse_args()
+
+    source = args.pdf
+    output_dir = args.output_dir
+    file_dir = output_dir / source.stem
+
+    start = time.perf_counter()
+
+    toc = extract_toc(source)
+    print_toc(toc)
+    save_toc(toc, file_dir / "toc.txt")
+    toc_elapsed = time.perf_counter() - start
+    print(f"\nTOC done in {toc_elapsed:.2f}s — {len(toc)} entries found.")
+
+    vlm_start = time.perf_counter()
+    convert_with_vlm(source, file_dir / f"{source.stem}.md")
+    vlm_elapsed = time.perf_counter() - vlm_start
+    print(f"VLM markdown done in {vlm_elapsed:.2f}s.")
+
+    tree_start = time.perf_counter()
+    tree = Tree(str(source), user_param="", output_dir=str(output_dir))
+    tree_parser = TreeParser(user_param="", output_dir=str(output_dir))
+    tree_parser.populate_tree(tree)
+    tree_parser.generate_output_text(tree)
+    tree_parser.generate_output_json(tree)
+    tree_elapsed = time.perf_counter() - tree_start
+    print(f"Tree JSON done in {tree_elapsed:.2f}s.")
+
+    print(f"Total elapsed: {time.perf_counter() - start:.2f}s")
 
 
 if __name__ == "__main__":
