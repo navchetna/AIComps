@@ -18,7 +18,7 @@
 ### 1. Clone the Repository
 ```bash
 git clone https://github.com/navchetna/AIComps.git
-cd AIComps/input-handlers/pdf/parser/
+cd AIComps/input-handlers/pdf/parsers/marker
 ```
 
 ### 2. Set Up UV Package Manager
