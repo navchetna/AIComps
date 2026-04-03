@@ -50,11 +50,11 @@ docker run -d --rm -p 8000:8000 \
 
 ```bash
 uv venv --python=3.10 && source .venv/bin/activate
-uv pip install docling
+uv pip install -r requirements.txt --index-strategy unsafe-best-match
 ```
 
 ## 4. Run the Script
 
 ```bash
-python vlm_pipeline.py
+python vlm_pipeline.py <path/to/file.pdf> -o <path/to/output-dir/>
 ```
