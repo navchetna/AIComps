@@ -9,7 +9,7 @@ from docling.datamodel.pipeline_options_vlm_model import ApiVlmOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling.pipeline.vlm_pipeline import VlmPipeline
 
-from tree_parser.treeparser import extract_toc, save_toc, TreeParser
+from tree_parser.treeparser import extract_toc, save_toc, process_pdf, TreeParser
 from tree_parser.tree import Tree
 
 logging.basicConfig(
@@ -18,6 +18,13 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 logger = logging.getLogger(__name__)
+
+
+def output_exists(file_dir: Path, filename: str) -> bool:
+    """Check if the output directory already has processed results."""
+    md = file_dir / f"{filename}.md"
+    toc = file_dir / "toc.txt"
+    return md.exists() and toc.exists()
 
 
 def print_toc(toc: list[dict]) -> None:
@@ -73,13 +80,17 @@ def main():
     output_dir = args.output_dir
     file_dir = output_dir / source.stem
 
+    if output_exists(file_dir, source.stem):
+        logger.info("Output already exists at %s — skipping.", file_dir)
+        return
+
     start = time.perf_counter()
 
-    toc = extract_toc(source)
+    toc, figures = process_pdf(source, file_dir, extract_images=True)
     print_toc(toc)
     save_toc(toc, file_dir / "toc.txt")
     toc_elapsed = time.perf_counter() - start
-    print(f"\nTOC done in {toc_elapsed:.2f}s — {len(toc)} entries found.")
+    print(f"\nTOC + figures done in {toc_elapsed:.2f}s — {len(toc)} TOC entries, {sum(len(v) for v in figures.values())} figures.")
 
     vlm_start = time.perf_counter()
     convert_with_vlm(source, file_dir / f"{source.stem}.md")
@@ -89,7 +100,7 @@ def main():
     tree_start = time.perf_counter()
     tree = Tree(str(source), user_param="", output_dir=str(output_dir))
     tree_parser = TreeParser(user_param="", output_dir=str(output_dir))
-    tree_parser.populate_tree(tree, extract_images=True)
+    tree_parser.populate_tree(tree, toc=toc)
     tree_parser.generate_output_text(tree)
     tree_parser.generate_output_json(tree)
     tree_elapsed = time.perf_counter() - tree_start
