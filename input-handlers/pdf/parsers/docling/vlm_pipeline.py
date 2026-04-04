@@ -89,7 +89,7 @@ def main():
     tree_start = time.perf_counter()
     tree = Tree(str(source), user_param="", output_dir=str(output_dir))
     tree_parser = TreeParser(user_param="", output_dir=str(output_dir))
-    tree_parser.populate_tree(tree)
+    tree_parser.populate_tree(tree, extract_images=True)
     tree_parser.generate_output_text(tree)
     tree_parser.generate_output_json(tree)
     tree_elapsed = time.perf_counter() - tree_start
