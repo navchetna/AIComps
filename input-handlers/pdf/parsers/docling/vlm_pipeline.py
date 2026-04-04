@@ -72,12 +72,14 @@ def convert_with_vlm(pdf_path: Path, output_path: Path) -> None:
 def main():
     parser = argparse.ArgumentParser(description="Extract table of contents from a PDF.")
     parser.add_argument("pdf", type=Path, help="Path to the input PDF file.")
-    parser.add_argument("-o", "--output-dir", type=Path, default=Path("outputs/toc"),
-                        help="Output directory (default: outputs/toc).")
+    parser.add_argument("--user", required=True, type=str,
+                        help="The user name or ID to determine the output directory.")
+    parser.add_argument("-o", "--output-dir", type=Path, default=Path("outputs"),
+                        help="Base output directory (default: outputs).")
     args = parser.parse_args()
 
     source = args.pdf
-    output_dir = args.output_dir
+    output_dir = args.output_dir / args.user
     file_dir = output_dir / source.stem
 
     if output_exists(file_dir, source.stem):
@@ -98,8 +100,8 @@ def main():
     print(f"VLM markdown done in {vlm_elapsed:.2f}s.")
 
     tree_start = time.perf_counter()
-    tree = Tree(str(source), user_param="", output_dir=str(output_dir))
-    tree_parser = TreeParser(user_param="", output_dir=str(output_dir))
+    tree = Tree(str(source), user_param=args.user, output_dir=str(args.output_dir))
+    tree_parser = TreeParser(user_param=args.user, output_dir=str(args.output_dir))
     tree_parser.populate_tree(tree, toc=toc)
     tree_parser.generate_output_text(tree)
     tree_parser.generate_output_json(tree)
