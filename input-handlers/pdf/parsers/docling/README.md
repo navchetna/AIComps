@@ -49,8 +49,9 @@ docker run -d --rm -p 8000:8000 \
 ## 3. Set Up the Environment
 
 ```bash
+cd AIComps/input-handlers/pdf/parsers/docling
 uv venv --python=3.10 && source .venv/bin/activate
-uv pip install -r requirements.txt --index-strategy unsafe-best-match
+uv pip install -r requirements.txt --index-strategy unsafe-best-match --torch-backend=cpu
 ```
 
 ## 4. Run the Script

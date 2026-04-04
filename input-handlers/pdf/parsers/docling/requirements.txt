@@ -1,4 +1,3 @@
 docling==2.83.0
 sortedcontainers==2.4.0
-tree-parser @ git+https://github.com/navchetna/tree-parser.git@a5fc163a68f03a9beed18ad5ed6891267e1d5029
-
+tree-parser @ git+https://github.com/navchetna/tree-parser.git@5d223ca2c520949aef8e1a3e308f9b35e5385540
