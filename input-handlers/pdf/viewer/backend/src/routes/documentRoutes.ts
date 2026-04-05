@@ -46,7 +46,7 @@ router.get('/', async (req: Request, res: Response) => {
  */
 router.get('/:id', async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     
     if (!id) {
       return res.status(400).json({
@@ -105,7 +105,7 @@ router.get('/:id', async (req: Request, res: Response) => {
  */
 router.get('/:id/images', async (req: Request, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = req.params.id as string;
     
     if (!id) {
       return res.status(400).json({

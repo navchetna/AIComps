@@ -4,6 +4,7 @@ import { ObjectId } from 'mongodb';
 import { OUTPUTS_DIR, OUTPUT_TREE_FILENAME } from '../config/paths';
 import { DocumentMetadata, DocumentStructure } from '../types/document';
 import { DocumentModel } from '../models/Document';
+import { UserGroupModel } from '../models/UserGroup';
 
 /**
  * Service for handling document operations
@@ -15,17 +16,21 @@ export class DocumentService {
    */
   async getAllDocuments(userGroupIds: ObjectId[]): Promise<DocumentMetadata[]> {
     try {
+      const entries = await fs.readdir(OUTPUTS_DIR, { withFileTypes: true });
+      const folderNames = entries.filter(e => e.isDirectory()).map(e => e.name);
+
+      // Auto-register any new folders not yet in the database
+      await this.autoRegisterNewFolders(folderNames);
+
       // Get documents user has access to from database
       const accessibleDocs = await DocumentModel.findByGroupIds(userGroupIds);
       const accessibleDocIds = new Set(accessibleDocs.map(doc => doc.documentId));
       
-      const entries = await fs.readdir(OUTPUTS_DIR, { withFileTypes: true });
-      
       const documents: DocumentMetadata[] = [];
       
-      for (const entry of entries) {
-        if (entry.isDirectory() && accessibleDocIds.has(entry.name)) {
-          const docPath = path.join(OUTPUTS_DIR, entry.name);
+      for (const folderName of folderNames) {
+        if (accessibleDocIds.has(folderName)) {
+          const docPath = path.join(OUTPUTS_DIR, folderName);
           const outputTreePath = path.join(docPath, OUTPUT_TREE_FILENAME);
           
           // Check if output_tree.json exists
@@ -39,8 +44,8 @@ export class DocumentService {
           }
           
           documents.push({
-            id: entry.name,
-            name: entry.name,
+            id: folderName,
+            name: folderName,
             path: docPath,
             hasOutputTree,
           });
@@ -51,6 +56,42 @@ export class DocumentService {
     } catch (error) {
       console.error('Error reading documents directory:', error);
       throw new Error('Failed to read documents directory');
+    }
+  }
+
+  /**
+   * Auto-register folders on disk that are not yet in the database.
+   * Grants admin group access automatically.
+   */
+  private async autoRegisterNewFolders(folderNames: string[]): Promise<void> {
+    const existingDocs = await DocumentModel.findAll();
+    const existingDocIds = new Set(existingDocs.map(d => d.documentId));
+
+    const newFolders = folderNames.filter(f => !existingDocIds.has(f));
+    if (newFolders.length === 0) return;
+
+    const adminGroup = await UserGroupModel.findByName('admin');
+    if (!adminGroup || !adminGroup._id) return;
+
+    for (const folderName of newFolders) {
+      try {
+        await DocumentModel.create({
+          documentId: folderName,
+          name: folderName,
+          filePath: path.join(OUTPUTS_DIR, folderName),
+          permissions: [{ groupId: adminGroup._id }],
+          metadata: {},
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+        console.log(`[AutoRegister] Registered new document: ${folderName}`);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!msg.includes('duplicate key')) {
+          console.error(`[AutoRegister] Error registering ${folderName}:`, msg);
+        }
+      }
     }
   }
 
@@ -130,17 +171,24 @@ export class DocumentService {
         throw new Error(`Document with id "${documentId}" not found`);
       }
       
-      const entries = await fs.readdir(docPath, { withFileTypes: true });
-      
-      // Filter for image files (jpeg, jpg, png)
-      const images = entries
-        .filter(entry => {
-          if (!entry.isFile()) return false;
-          const ext = path.extname(entry.name).toLowerCase();
-          return ['.jpeg', '.jpg', '.png'].includes(ext);
-        })
-        .map(entry => entry.name)
-        .sort(); // Sort alphabetically
+      // Recursively find all image files and return paths relative to docPath
+      const imageExtensions = new Set(['.jpeg', '.jpg', '.png']);
+      const images: string[] = [];
+
+      const walk = async (dir: string): Promise<void> => {
+        const entries = await fs.readdir(dir, { withFileTypes: true });
+        for (const entry of entries) {
+          const fullPath = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            await walk(fullPath);
+          } else if (entry.isFile() && imageExtensions.has(path.extname(entry.name).toLowerCase())) {
+            images.push(path.relative(docPath, fullPath));
+          }
+        }
+      };
+
+      await walk(docPath);
+      images.sort();
       
       return images;
     } catch (error) {

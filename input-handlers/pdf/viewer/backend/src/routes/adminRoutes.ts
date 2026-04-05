@@ -81,7 +81,7 @@ router.get('/users', async (req: Request, res: Response): Promise<void> => {
  */
 router.get('/users/:userId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { userId } = req.params;
+    const userId = req.params.userId as string;
     const user = await UserManagementService.getUser(userId);
 
     if (!user) {
@@ -111,7 +111,7 @@ router.get('/users/:userId', async (req: Request, res: Response): Promise<void> 
  */
 router.put('/users/:userId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { userId } = req.params;
+    const userId = req.params.userId as string;
     const updates = req.body;
 
     const success = await UserManagementService.updateUser(userId, updates);
@@ -143,7 +143,7 @@ router.put('/users/:userId', async (req: Request, res: Response): Promise<void> 
  */
 router.delete('/users/:userId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { userId } = req.params;
+    const userId = req.params.userId as string;
 
     // Prevent deleting yourself
     if (userId === req.user?.userId) {
@@ -237,7 +237,8 @@ router.post('/users/bulk-delete', async (req: Request, res: Response): Promise<v
  */
 router.post('/users/:userId/groups/:groupId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { userId, groupId } = req.params;
+    const userId = req.params.userId as string;
+    const groupId = req.params.groupId as string;
     const success = await UserManagementService.addUserToGroup(userId, groupId);
 
     if (!success) {
@@ -267,7 +268,8 @@ router.post('/users/:userId/groups/:groupId', async (req: Request, res: Response
  */
 router.delete('/users/:userId/groups/:groupId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { userId, groupId } = req.params;
+    const userId = req.params.userId as string;
+    const groupId = req.params.groupId as string;
     const success = await UserManagementService.removeUserFromGroup(userId, groupId);
 
     res.status(200).json({
@@ -349,7 +351,7 @@ router.get('/groups', async (req: Request, res: Response): Promise<void> => {
  */
 router.get('/groups/:groupId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { groupId } = req.params;
+    const groupId = req.params.groupId as string;
     const group = await UserManagementService.getUserGroup(groupId);
 
     if (!group) {
@@ -379,7 +381,7 @@ router.get('/groups/:groupId', async (req: Request, res: Response): Promise<void
  */
 router.put('/groups/:groupId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { groupId } = req.params;
+    const groupId = req.params.groupId as string;
     const updates = req.body;
 
     const success = await UserManagementService.updateUserGroup(groupId, updates);
@@ -411,7 +413,7 @@ router.put('/groups/:groupId', async (req: Request, res: Response): Promise<void
  */
 router.delete('/groups/:groupId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { groupId } = req.params;
+    const groupId = req.params.groupId as string;
     const success = await UserManagementService.deleteUserGroup(groupId);
 
     if (!success) {
@@ -621,7 +623,7 @@ router.post('/documents', async (req: Request, res: Response): Promise<void> => 
  */
 router.get('/documents/:documentId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { documentId } = req.params;
+    const documentId = req.params.documentId as string;
     const document = await DocumentModel.findByDocumentId(documentId);
     
     if (!document) {
@@ -651,7 +653,7 @@ router.get('/documents/:documentId', async (req: Request, res: Response): Promis
  */
 router.put('/documents/:documentId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { documentId } = req.params;
+    const documentId = req.params.documentId as string;
     const { name, description, metadata } = req.body;
     
     const updates: any = {};
@@ -688,7 +690,7 @@ router.put('/documents/:documentId', async (req: Request, res: Response): Promis
  */
 router.delete('/documents/:documentId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { documentId } = req.params;
+    const documentId = req.params.documentId as string;
     const success = await DocumentModel.delete(documentId);
     
     if (!success) {
@@ -765,7 +767,7 @@ router.post('/documents/bulk-delete', async (req: Request, res: Response): Promi
  */
 router.post('/documents/:documentId/permissions', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { documentId } = req.params;
+    const documentId = req.params.documentId as string;
     const { groupId } = req.body;
     
     if (!groupId) {
@@ -808,7 +810,8 @@ router.post('/documents/:documentId/permissions', async (req: Request, res: Resp
  */
 router.delete('/documents/:documentId/permissions/:groupId', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { documentId, groupId } = req.params;
+    const documentId = req.params.documentId as string;
+    const groupId = req.params.groupId as string;
     
     const success = await DocumentModel.removePermission(
       documentId,
@@ -842,7 +845,7 @@ router.delete('/documents/:documentId/permissions/:groupId', async (req: Request
  */
 router.put('/documents/:documentId/permissions', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { documentId } = req.params;
+    const documentId = req.params.documentId as string;
     const { permissions } = req.body;
     
     if (!Array.isArray(permissions)) {
@@ -894,7 +897,7 @@ router.put('/documents/:documentId/permissions', async (req: Request, res: Respo
  */
 router.post('/users/:userId/groups', async (req: Request, res: Response): Promise<void> => {
   try {
-    const { userId } = req.params;
+    const userId = req.params.userId as string;
     const { groupIds } = req.body;
     
     if (!Array.isArray(groupIds)) {
