@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { UserMenu } from '@/components/UserMenu';
+import { ModeToggle } from '@/components/mode-toggle';
 import { useAuth } from '@/contexts/AuthContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import {
@@ -121,6 +122,7 @@ function AdminContent() {
             </div>
           </div>
           <div className="flex items-center gap-4">
+            <ModeToggle />
             <UserMenu />
           </div>
         </div>

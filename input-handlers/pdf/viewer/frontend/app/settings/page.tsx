@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   User,
   Lock,
-  Palette,
   Shield,
   Database,
   Settings as SettingsIcon,
@@ -22,7 +21,7 @@ import ProtectedRoute from '@/components/ProtectedRoute'
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001'
 
-type SettingsTab = 'profile' | 'security' | 'appearance' | 'admin'
+type SettingsTab = 'profile' | 'security' | 'admin'
 
 export default function SettingsPage() {
   return (
@@ -49,12 +48,6 @@ function SettingsContent() {
       id: 'security' as SettingsTab,
       label: 'Security',
       icon: Lock,
-      show: true,
-    },
-    {
-      id: 'appearance' as SettingsTab,
-      label: 'Appearance',
-      icon: Palette,
       show: true,
     },
     {
@@ -87,6 +80,7 @@ function SettingsContent() {
             </div>
           </div>
           <div className="flex items-center gap-4">
+            <ModeToggle />
             <UserMenu />
           </div>
         </div>
@@ -128,7 +122,6 @@ function SettingsContent() {
         <main className="flex-1 p-8 max-w-4xl">
           {activeTab === 'profile' && <ProfileSettings user={user} refreshUser={refreshUser} />}
           {activeTab === 'security' && <SecuritySettings />}
-          {activeTab === 'appearance' && <AppearanceSettings />}
           {activeTab === 'admin' && isAdmin && <AdminSettings />}
         </main>
       </div>
@@ -371,30 +364,6 @@ function SecuritySettings() {
             {loading ? 'Updating...' : 'Update Password'}
           </Button>
           <Button variant="outline" onClick={handleCancel} disabled={loading}>Cancel</Button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// Appearance Settings Component
-function AppearanceSettings() {
-  return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold mb-2">Appearance Settings</h2>
-        <p className="text-sm text-muted-foreground">
-          Customize how the application looks
-        </p>
-      </div>
-
-      <div className="space-y-4 bg-card border border-border rounded-lg p-6">
-        <div>
-          <h3 className="font-semibold mb-4">Theme</h3>
-          <div className="flex items-center gap-4">
-            <ModeToggle />
-            <p className="text-sm text-muted-foreground">Toggle between light and dark mode</p>
-          </div>
         </div>
       </div>
     </div>

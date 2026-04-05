@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { UserMenu } from '@/components/UserMenu'
+import { ModeToggle } from '@/components/mode-toggle'
 import { getAllDocuments } from '@/lib/api'
 import { DocumentMetadata } from '@/types/document'
 import { useAuth } from '@/contexts/AuthContext'
@@ -118,6 +119,7 @@ function DashboardContent() {
                 className="pl-10 bg-secondary border-border focus-visible:ring-primary"
               />
             </div>
+            <ModeToggle />
             <UserMenu />
           </div>
         </div>

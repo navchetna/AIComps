@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import * as Accordion from '@radix-ui/react-accordion'
 import { UserMenu } from '@/components/UserMenu'
+import { ModeToggle } from '@/components/mode-toggle'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { getDocumentById, getDocumentImages, getImageUrl, getPdfUrl } from '@/lib/api'
@@ -254,6 +255,7 @@ function ViewContent() {
              <Download className="w-3 h-3 mr-1.5" />
              Export JSON
            </Button>
+           <ModeToggle />
            <UserMenu />
         </div>
       </header>
