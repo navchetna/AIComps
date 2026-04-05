@@ -54,6 +54,45 @@ Ensure PDF processing results are available in the `~/pdf-results` directory.
 
 ---
 
+## Installation Steps - ## Docker Deployment
+
+### Environment Setup
+
+Use the deployment script at [install/build.sh](install/build.sh).
+
+- On first run, the script copies `.env.example` to `.env`.
+- Edit `.env` to set required values before building (by running the script once again):
+  - `NEXT_PUBLIC_API_URL`
+  - `FRONTEND_URL`
+  - `MONGODB_URI`
+  - `PDF_RESULTS_DIR`
+  - `PDFS_DIR`
+
+
+### Build and Run
+
+```bash
+cd AIComps/input-handlers/pdf/viewer/install
+
+# Build and start all services via the script -> run twice if .env is not present
+./build.sh
+
+# Start services
+docker compose up
+
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```
+
+### Access the Application
+
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:5001
+- **Health Check**: http://localhost:5001/health
+
 ## Installation Steps - Development
 
 ### Backend Setup
@@ -130,44 +169,6 @@ Once connected, access the application at: **http://localhost:3000**
 **Change the default admin password immediately in production environments!**
 
 
-## Docker Deployment
-
-### Environment Setup
-
-Use the deployment script at [install/build.sh](install/build.sh).
-
-- On first run, the script copies `.env.example` to `.env`.
-- Edit `.env` to set required values before building (by running the script once again):
-  - `NEXT_PUBLIC_API_URL`
-  - `FRONTEND_URL`
-  - `MONGODB_URI`
-  - `PDF_RESULTS_HOST_PATH`
-  - `PDFS_HOST_PATH`
-
-
-### Build and Run
-
-```bash
-cd AIComps/input-handlers/pdf/viewer/install
-
-# Build and start all services via the script -> run twice if .env is not present
-./build.sh
-
-# Start services
-docker compose up
-
-# View logs
-docker compose logs -f
-
-# Stop services
-docker compose down
-```
-
-### Access the Application
-
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:5001
-- **Health Check**: http://localhost:5001/health
 ---
 
 # Additional Documentation
