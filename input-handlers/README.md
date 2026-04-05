@@ -6,7 +6,8 @@ This layer contains utilities that ingest raw inputs and produce structured outp
 
 | Component | Description | Usage |
 | --- | --- | --- |
-| PDF Parser | Client utilities to call a PDF parsing backend and normalize its response | [README](pdf/parser/README.md) |
+| PDF Parser (Docling) | Parse PDFs into structured output using Docling | [README](pdf/parsers/docling/README.md) |
+| PDF Parser (Marker) | Parse PDFs into structured output using Marker | [README](pdf/parsers/marker/README.md) |
 | PDF Viewer | Viewer app to visualize parsed PDF content | [README](pdf/viewer/README.md) |
 
 ## Quick start

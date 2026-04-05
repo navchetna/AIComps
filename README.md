@@ -35,7 +35,8 @@ After installation, you can navigate into any of the layers (input-handlers, mod
 
 | Component | Description | Usage |
 | --- | --- | --- |
-| PDF Parser | Client utilities to call a PDF parsing backend | [README](input-handlers/pdf/parser/README.md) |
+| PDF Parser (Docling) | Parse PDFs into structured output using Docling | [README](input-handlers/pdf/parsers/docling/README.md) |
+| PDF Parser (Marker) | Parse PDFs into structured output using Marker | [README](input-handlers/pdf/parsers/marker/README.md) |
 | PDF Viewer | A tool to visualize parsed content with RBAC enforcement | [README](input-handlers/pdf/viewer/README.md) |
 | Web Crawler | Crawl web content to feed downstream tasks | - |
 
