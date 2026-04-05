@@ -31,8 +31,8 @@ services:
       - PDFS_DIR=/pdfs
       - MONGODB_URI=${MONGODB_URI}
     volumes:
-      - ${PDF_RESULTS_HOST_PATH}:/pdf-results:ro
-      - ${PDFS_HOST_PATH}:/pdfs:ro
+      - ${PDF_RESULTS_DIR}:/pdf-results:ro
+      - ${PDFS_DIR}:/pdfs:ro
     networks:
       - doc-flow-network
     depends_on:
