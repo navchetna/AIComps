@@ -61,6 +61,9 @@ RUN npm install --omit=dev --ignore-scripts
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 
+# Bundle PDF.js worker locally so the browser does not depend on the CDN.
+COPY --from=builder /app/node_modules/pdfjs-dist/build/pdf.worker.min.mjs ./public/pdf.worker.min.mjs
+
 # If you're using custom config or instrumentation
 COPY --from=builder /app/next.config.mjs ./
 

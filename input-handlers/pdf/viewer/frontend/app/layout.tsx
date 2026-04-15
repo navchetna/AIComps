@@ -13,9 +13,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="icon" href="data:," />
         <link
           rel="preload"
-          href="/fonts/source-code-pro/SourceCodePro-Regular.woff2"
+          href="/pdf-viewer/fonts/source-code-pro/SourceCodePro-Regular.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
