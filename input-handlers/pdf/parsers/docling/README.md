@@ -57,5 +57,5 @@ uv pip install -r requirements.txt --index-strategy unsafe-best-match --torch-ba
 ## 4. Run the Script
 
 ```bash
-python vlm_pipeline.py <path/to/file.pdf> -o <path/to/output-dir/>
+python vlm_pipeline.py <path/to/file.pdf> --user <username> -o <path/to/output-dir/>
 ```
