@@ -27,8 +27,8 @@ source .env
 
 # Display current configuration
 echo -e "${GREEN}Current Configuration:${NC}"
-echo "NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:5001}"
-echo "FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}"
+echo "NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-'http://g2-wyn04.iind.intel.com:5001'}"
+echo "FRONTEND_URL: ${FRONTEND_URL:-'http://g2-wyn04.iind.intel.com:3000'}"
 echo ""
 
 read -p "Do you want to proceed with these settings? (y/n) " -n 1 -r
@@ -58,6 +58,7 @@ FRONTEND_IMAGE="navchetna/doc-flow-frontend:latest"
 
 echo "Building backend image: ${BACKEND_IMAGE}"
 sudo docker build \
+    --no-cache \
     -t "${BACKEND_IMAGE}" \
     ${USE_PROXY} \
     -f "${BACKEND_DIR}/Dockerfile" \
@@ -65,7 +66,9 @@ sudo docker build \
 
 echo "Building frontend image: ${FRONTEND_IMAGE}"
 sudo docker build \
+    --no-cache \
     -t "${FRONTEND_IMAGE}" \
+    --build-arg NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-http://localhost:5001}" \
     ${USE_PROXY} \
     -f "${FRONTEND_DIR}/Dockerfile" \
     "${FRONTEND_DIR}"
