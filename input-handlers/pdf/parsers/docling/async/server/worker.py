@@ -19,7 +19,7 @@ from tree_parser.tree import Tree
 
 logger = logging.getLogger(__name__)
 
-VLM_URL = "http://localhost:8007/v1/chat/completions"
+VLM_URL = os.environ.get("VLM_URL", "http://localhost:8007/v1/chat/completions")
 MIN_MARKDOWN_BYTES = 32  # heuristic: empty/whitespace-only output is a failure
 
 # Blank-page detection.

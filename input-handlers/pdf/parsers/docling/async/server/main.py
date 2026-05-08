@@ -112,7 +112,7 @@ def _to_response(task) -> TaskResponse:
 
 # ── Submit ─────────────────────────────────────────────────────────────────────
 
-@app.post("/tasks", response_model=TaskResponse, status_code=202)
+@app.post("/api/convert", response_model=TaskResponse, status_code=202)
 async def submit_task(
     user: str = Form(...),
     file: UploadFile = File(...),
@@ -182,7 +182,7 @@ def _run_and_update(task_id: str) -> None:
 
 # ── Poll ───────────────────────────────────────────────────────────────────────
 
-@app.get("/tasks/{task_id}", response_model=TaskResponse)
+@app.get("/api/poll/{task_id}", response_model=TaskResponse)
 async def get_task(task_id: str):
     task = store.get(task_id)
     if not task:
@@ -194,7 +194,6 @@ async def get_task(task_id: str):
 
 _ARTIFACT_KEYS = {
     "markdown": "markdown_path",
-    "pdf":      "pdf_path",
     "tree":     "tree_path",
 }
 
@@ -237,21 +236,14 @@ def _download_stem(task_id: str) -> str:
     return task_id
 
 
-@app.get("/tasks/{task_id}/markdown")
+@app.get("/api/results/{task_id}/markdown")
 async def get_markdown(task_id: str):
     path = _resolve_artifact(task_id, "markdown")
     filename = f"{_download_stem(task_id)}.md"
     return FileResponse(path, media_type="text/markdown; charset=utf-8", filename=filename)
 
 
-@app.get("/tasks/{task_id}/pdf")
-async def get_pdf(task_id: str):
-    path = _resolve_artifact(task_id, "pdf")
-    filename = f"{_download_stem(task_id)}.pdf"
-    return FileResponse(path, media_type="application/pdf", filename=filename)
-
-
-@app.get("/tasks/{task_id}/tree")
+@app.get("/api/results/{task_id}/tree")
 async def get_tree(task_id: str):
     path = _resolve_artifact(task_id, "tree")
     filename = f"{_download_stem(task_id)}_output_tree.json"
@@ -271,7 +263,7 @@ _PAGE_DIR_RE  = re.compile(r"^page_(\d+)$")
 _SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
-@app.get("/tasks/{task_id}/images")
+@app.get("/api/results/{task_id}/images")
 async def list_images(task_id: str):
     base = _task_output_dir(task_id)
     figures_root = base / "figures"
@@ -293,14 +285,14 @@ async def list_images(task_id: str):
                 "page": page_no,
                 "name": img.name,
                 "size": img.stat().st_size,
-                "url":  f"/tasks/{task_id}/images/{page_dir.name}/{img.name}",
+                "url":  f"/api/results/{task_id}/images/{page_dir.name}/{img.name}",
             })
 
     items.sort(key=lambda x: (x["page"], x["name"]))
     return {"task_id": task_id, "count": len(items), "images": items}
 
 
-@app.get("/tasks/{task_id}/images/{page}/{filename}")
+@app.get("/api/results/{task_id}/images/{page}/{filename}")
 async def get_image(task_id: str, page: str, filename: str):
     if not _PAGE_DIR_RE.match(page):
         raise HTTPException(status_code=400, detail="Invalid page segment")
