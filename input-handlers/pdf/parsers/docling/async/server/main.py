@@ -1,8 +1,7 @@
 import asyncio
 import logging
 import re
-import shutil
-import uuid
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -17,8 +16,9 @@ from server.worker import run_pipeline
 logger = logging.getLogger(__name__)
 
 executor = ThreadPoolExecutor(max_workers=4)
-UPLOAD_DIR = Path("uploads")
 # All task artifacts are written here, relative to wherever the server runs.
+# Uploads are streamed straight into the system temp dir and deleted after
+# the worker has copied them into the task's output directory.
 OUTPUT_ROOT = Path("outputs")
 MAX_UPLOAD_BYTES = 200 * 1024 * 1024  # 200 MB hard cap
 ALLOWED_SUFFIXES = {".pdf"}
@@ -35,32 +35,47 @@ def _sanitize_stem(name: str) -> str:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    UPLOAD_DIR.mkdir(exist_ok=True)
     OUTPUT_ROOT.mkdir(exist_ok=True)
+    # Any task left in PENDING/RUNNING from a prior process is orphaned —
+    # the worker thread that owned it died with the old process. Mark them
+    # FAILED so clients get a clear answer instead of a status that never
+    # changes.
+    store.recover_orphans()
     yield
     executor.shutdown(wait=False)
+    store.close()
 
 
 app = FastAPI(title="PDF Pipeline API", lifespan=lifespan)
 
 
-def _safe_upload(file: UploadFile, task_id: str) -> Path:
-    """Save upload to a non-collidable, non-traversable path. Caps size."""
+def _safe_upload(file: UploadFile) -> Path:
+    """Stream the upload into a unique temp file. Caps size, validates suffix.
+
+    The returned path lives in the system temp dir and must be deleted by the
+    caller once the worker has finished with it.
+    """
     raw = Path(file.filename or "upload.pdf").name  # strip any directory parts
     suffix = Path(raw).suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:
         raise HTTPException(status_code=400, detail=f"Unsupported file type: {suffix!r}")
 
-    dest = UPLOAD_DIR / f"{task_id}{suffix}"
+    fd, tmp_path = tempfile.mkstemp(suffix=suffix, prefix="pdfpipe-")
+    dest = Path(tmp_path)
     written = 0
-    with dest.open("wb") as out:
-        while chunk := file.file.read(1024 * 1024):
-            written += len(chunk)
-            if written > MAX_UPLOAD_BYTES:
-                out.close()
-                dest.unlink(missing_ok=True)
-                raise HTTPException(status_code=413, detail="Upload exceeds size limit")
-            out.write(chunk)
+    try:
+        with open(fd, "wb") as out:
+            while chunk := file.file.read(1024 * 1024):
+                written += len(chunk)
+                if written > MAX_UPLOAD_BYTES:
+                    raise HTTPException(status_code=413, detail="Upload exceeds size limit")
+                out.write(chunk)
+    except HTTPException:
+        dest.unlink(missing_ok=True)
+        raise
+    except Exception:
+        dest.unlink(missing_ok=True)
+        raise
 
     if written == 0:
         dest.unlink(missing_ok=True)
@@ -105,8 +120,7 @@ async def submit_task(
     if not user.strip():
         raise HTTPException(status_code=400, detail="user must be non-empty")
 
-    pre_task_id = str(uuid.uuid4())
-    dest = _safe_upload(file, pre_task_id)
+    dest = _safe_upload(file)
     original_stem = _sanitize_stem(file.filename or "document.pdf")
 
     task = store.create(
@@ -150,6 +164,13 @@ def _run_and_update(task_id: str) -> None:
         except (KeyError, InvalidTransition) as terr:
             logger.error("Cannot mark task %s failed: %s", task_id, terr)
         return
+    finally:
+        # The worker has already copied the upload into the task's output
+        # dir; remove the transient temp file so it doesn't leak.
+        try:
+            Path(task.pdf_path).unlink(missing_ok=True)
+        except OSError as exc:
+            logger.warning("Failed to remove temp upload %s: %s", task.pdf_path, exc)
 
     try:
         store.mark_done(task_id, result)
