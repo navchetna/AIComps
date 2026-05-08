@@ -1,5 +1,6 @@
 import express, { Application } from 'express';
 import cors from 'cors';
+import compression from 'compression';
 import documentRoutes from './routes/documentRoutes';
 import authRoutes from './routes/authRoutes';
 import adminRoutes from './routes/adminRoutes';
@@ -15,6 +16,7 @@ const app: Application = express();
 const PORT = process.env.PORT || 5001;
 
 // Middleware
+app.use(compression());
 app.use(cors({
   origin: '*',
   credentials: false,
@@ -22,11 +24,11 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve images as static files
-app.use('/images', express.static(OUTPUTS_DIR));
+// Serve images as static files (cached for repeat visits)
+app.use('/images', express.static(OUTPUTS_DIR, { maxAge: '7d', immutable: true }));
 
-// Serve PDFs as static files
-app.use('/pdfs', express.static(PDFS_DIR));
+// Serve PDFs as static files (cached for repeat visits)
+app.use('/pdfs', express.static(PDFS_DIR, { maxAge: '7d', immutable: true }));
 
 // Request logging
 app.use((req, res, next) => {

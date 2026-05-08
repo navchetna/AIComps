@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  basePath: '/pdf-viewer',
+  trailingSlash: true,
   typescript: {
     ignoreBuildErrors: true,
   },

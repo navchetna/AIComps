@@ -44,21 +44,21 @@
 
 @font-face {
   font-family: 'Source Code Pro';
-  src: url('/fonts/source-code-pro/SourceCodePro-Regular.woff2') format('woff2');
+  src: url('/pdf-viewer/fonts/source-code-pro/SourceCodePro-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Source Code Pro';
-  src: url('/fonts/source-code-pro/SourceCodePro-Bold.woff2') format('woff2');
+  src: url('/pdf-viewer/fonts/source-code-pro/SourceCodePro-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Source Code Pro';
-  src: url('/fonts/source-code-pro/SourceCodePro-Light.woff2') format('woff2');
+  src: url('/pdf-viewer/fonts/source-code-pro/SourceCodePro-Light.woff2') format('woff2');
   font-weight: 300;
   font-style: normal;
   font-display: swap;

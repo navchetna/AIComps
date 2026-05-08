@@ -45,10 +45,10 @@ const Page = dynamic(
   { ssr: false }
 )
 
-// Configure PDF.js worker (client-side only)
+// Configure PDF.js worker (client-side only) - use local bundle
 if (typeof window !== 'undefined') {
   import('react-pdf').then((pdfjs) => {
-    pdfjs.pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.pdfjs.version}/build/pdf.worker.min.mjs`;
+    pdfjs.pdfjs.GlobalWorkerOptions.workerSrc = '/pdf-viewer/pdf.worker.min.mjs';
   });
 }
 
@@ -64,6 +64,9 @@ interface DocumentNode {
   children: Array<Record<string, DocumentNode>>
 }
 
+const TEXT_PREVIEW_LENGTH = 6000
+const TEXT_CHUNK_LENGTH = 6000
+
 export default function ViewPage() {
   return (
     <ProtectedRoute>
@@ -78,6 +81,8 @@ function ViewContent() {
   
   const [numPages, setNumPages] = useState<number>(0)
   const [pageNumber, setPageNumber] = useState<number>(1)
+  const [visiblePages, setVisiblePages] = useState<Set<number>>(new Set([1]))
+  const pageRefs = useRef<Map<number, HTMLDivElement>>(new Map())
   const pdfContainerRef = useRef<HTMLDivElement>(null)
   const jsonContainerRef = useRef<HTMLDivElement>(null)
   const [isScrolling, setIsScrolling] = useState(false)
@@ -102,27 +107,27 @@ function ViewContent() {
 
       try {
         setLoading(true)
+        setError(null)
+        setPdfUrl(getPdfUrl(documentId))
+        setDocumentImages([])
+
+        const imagesPromise = getDocumentImages(documentId)
         const data = await getDocumentById(documentId)
         setDocumentData(data)
-        
-        // Set the PDF URL from backend API
-        setPdfUrl(getPdfUrl(documentId))
-        
-        // Fetch images for this document
+        setLoading(false)
+
+        // Fetch images in the background. They should not block document rendering.
         try {
-          const images = await getDocumentImages(documentId)
+          const images = await imagesPromise
           setDocumentImages(images)
         } catch (imgErr) {
           console.error('Failed to load images:', imgErr)
-          // Don't fail the whole page if images can't be loaded
+          // Don't fail the page if images can't be loaded.
           setDocumentImages([])
         }
-        
-        setError(null)
       } catch (err) {
         console.error('Failed to load document structure:', err)
         setError('Failed to load document. You may not have permission to view this document.')
-      } finally {
         setLoading(false)
       }
     }
@@ -132,7 +137,40 @@ function ViewContent() {
 
   function onDocumentLoadSuccess({ numPages }: { numPages: number }) {
     setNumPages(numPages)
+    // Initially render only the first page and add more on scroll.
+    setVisiblePages(new Set([1]))
   }
+
+  // Observe which PDF pages are near the viewport and render only those
+  useEffect(() => {
+    if (numPages === 0) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setVisiblePages((prev) => {
+          const next = new Set(prev)
+          entries.forEach((entry) => {
+            const page = Number(entry.target.getAttribute('data-page'))
+            if (entry.isIntersecting) {
+              // Render this page and neighbors
+              next.add(page)
+              if (page > 1) next.add(page - 1)
+              if (page < numPages) next.add(page + 1)
+            }
+          })
+          return next
+        })
+        // Update current page number from the first visible entry
+        const firstVisible = entries.find((e) => e.isIntersecting)
+        if (firstVisible) {
+          const p = Number(firstVisible.target.getAttribute('data-page'))
+          if (p) setPageNumber(p)
+        }
+      },
+      { root: pdfContainerRef.current, rootMargin: '200px 0px' }
+    )
+    pageRefs.current.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [numPages])
 
   const handleExport = () => {
     if (!documentData) return
@@ -461,16 +499,32 @@ function ViewContent() {
                     </div>
                   }
                 >
-                  {Array.from(new Array(numPages), (el, index) => (
-                    <Page
-                      key={`page_${index + 1}`}
-                      pageNumber={index + 1}
-                      renderTextLayer={true}
-                      renderAnnotationLayer={true}
-                      className="mb-8 shadow-lg"
-                      width={600}
-                    />
-                  ))}
+                  {Array.from(new Array(numPages), (el, index) => {
+                    const pg = index + 1
+                    return (
+                      <div
+                        key={`page_${pg}`}
+                        data-page={pg}
+                        ref={(el) => { if (el) pageRefs.current.set(pg, el); }}
+                        style={{ minHeight: 800 }}
+                        className="mb-8"
+                      >
+                        {visiblePages.has(pg) ? (
+                          <Page
+                            pageNumber={pg}
+                            renderTextLayer={false}
+                            renderAnnotationLayer={false}
+                            className="shadow-lg"
+                            width={600}
+                          />
+                        ) : (
+                          <div className="flex items-center justify-center bg-muted/30 rounded shadow-lg" style={{ height: 800, width: 600 }}>
+                            <span className="text-muted-foreground text-xs">Page {pg}</span>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
                 </Document>
               ) : (
                 <div className="flex items-center justify-center h-96 w-full">
@@ -538,6 +592,108 @@ function nodeHasMatchingContent(node: DocumentNode, filter: 'all' | 'text' | 'ta
   }
   
   return false
+}
+
+function ContentRenderer({ item, colors, tagClassName }: { item: ContentItem; colors: { bg: string; border: string }; tagClassName: string }) {
+  const [visibleLength, setVisibleLength] = useState(TEXT_PREVIEW_LENGTH)
+  const isLargeText = item.type === 'text' && item.content.length > TEXT_PREVIEW_LENGTH
+  const displayedLength = isLargeText ? Math.min(visibleLength, item.content.length) : item.content.length
+  const hasMoreText = isLargeText && displayedLength < item.content.length
+  const content = isLargeText
+    ? `${item.content.slice(0, displayedLength)}${hasMoreText ? '...' : ''}`
+    : item.content
+
+  return (
+    <div className={`p-3 rounded-md border ${colors.border} ${colors.bg} bg-opacity-50 overflow-hidden min-w-0`}>
+      <div className="flex items-center gap-2 mb-2">
+        <span className={`px-2 py-0.5 text-[10px] font-medium rounded-full border ${tagClassName}`}>
+          {item.type.toUpperCase()}
+        </span>
+        {isLargeText && (
+          <span className="text-[10px] text-muted-foreground">
+            Showing {displayedLength.toLocaleString()} of {item.content.length.toLocaleString()} characters
+          </span>
+        )}
+      </div>
+      {item.type === 'table' ? (
+        <div className="markdown-content-box overflow-x-auto overflow-y-hidden">
+          <div className="prose prose-sm max-w-full dark:prose-invert prose-p:m-0 prose-headings:m-0 prose-ul:m-0 prose-ol:m-0 prose-li:m-0 prose-blockquote:m-0 prose-pre:m-0">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                p: ({ children }) => <p className="mb-2 last:mb-0 word-break break-words">{children}</p>,
+                ul: ({ children }) => <ul className="mb-2 last:mb-0 pl-4 word-break break-words">{children}</ul>,
+                ol: ({ children }) => <ol className="mb-2 last:mb-0 pl-4 word-break break-words">{children}</ol>,
+                blockquote: ({ children }) => <blockquote className="mb-2 last:mb-0 border-l-4 border-muted-foreground/20 pl-4 italic word-break break-words">{children}</blockquote>,
+                code: ({ children, className, ...props }) => {
+                  const isInline = !className?.includes('language-')
+                  return isInline ? (
+                    <code className="bg-muted px-1 py-0.5 rounded text-xs font-mono word-break break-all" {...props}>
+                      {children}
+                    </code>
+                  ) : (
+                    <pre className="bg-muted p-2 rounded text-xs font-mono overflow-x-auto my-2">
+                      <code className="word-break break-all" {...props}>
+                        {children}
+                      </code>
+                    </pre>
+                  )
+                },
+                table: ({ children }) => <div className="overflow-x-auto my-2"><table className="min-w-full">{children}</table></div>,
+                th: ({ children }) => <th className="border px-2 py-1 text-left font-semibold bg-muted/50">{children}</th>,
+                td: ({ children }) => <td className="border px-2 py-1 word-break break-words">{children}</td>,
+              }}
+            >
+              {content}
+            </ReactMarkdown>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="whitespace-pre-wrap break-words text-sm leading-6 text-foreground">
+            {content}
+          </div>
+          {isLargeText && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {hasMoreText && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 text-xs"
+                  onClick={() => setVisibleLength((value) => value + TEXT_CHUNK_LENGTH)}
+                >
+                  Load next {TEXT_CHUNK_LENGTH.toLocaleString()} characters
+                </Button>
+              )}
+              {hasMoreText && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 text-xs"
+                  onClick={() => setVisibleLength(item.content.length)}
+                >
+                  Load all
+                </Button>
+              )}
+              {displayedLength > TEXT_PREVIEW_LENGTH && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 text-xs"
+                  onClick={() => setVisibleLength(TEXT_PREVIEW_LENGTH)}
+                >
+                  Show less
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
 }
 
 function JsonAccordion({ node, depth = 0, title, filter = 'all', isRoot = false }: { node: DocumentNode; depth?: number; title: string; filter?: 'all' | 'text' | 'table' | 'image'; isRoot?: boolean }) {
@@ -619,7 +775,12 @@ function JsonAccordion({ node, depth = 0, title, filter = 'all', isRoot = false 
 
   return (
     <div className={depth > 0 ? 'ml-2 pl-1 border-l border-border/50 mt-2' : ''}>
-      <Accordion.Root type="single" collapsible className="mb-2" defaultValue={isRoot ? title : undefined}>
+      <Accordion.Root
+        type="single"
+        collapsible={!isRoot}
+        className="mb-2"
+        {...(isRoot ? { value: title } : {})}
+      >
         <Accordion.Item value={title} className={`border ${colors.border} rounded-lg ${colors.bg} overflow-hidden transition-all`}>
           <Accordion.Header>
             <Accordion.Trigger className={`flex items-center justify-between w-full px-4 py-3 text-left ${colors.hover} transition-colors group`}>
@@ -636,48 +797,12 @@ function JsonAccordion({ node, depth = 0, title, filter = 'all', isRoot = false 
             {hasMatchingContent && (
               <div className="space-y-3 mb-4">
                 {filteredContent.map((item: ContentItem, idx: number) => (
-                  <div 
-                    key={idx} 
-                    className={`p-3 rounded-md border ${colors.border} ${colors.bg} bg-opacity-50 overflow-hidden min-w-0`}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className={`px-2 py-0.5 text-[10px] font-medium rounded-full border ${getTagStyles(item.type)}`}>
-                        {item.type.toUpperCase()}
-                      </span>
-                    </div>
-                    <div className="markdown-content-box overflow-x-auto overflow-y-hidden">
-                      <div className="prose prose-sm max-w-full dark:prose-invert prose-p:m-0 prose-headings:m-0 prose-ul:m-0 prose-ol:m-0 prose-li:m-0 prose-blockquote:m-0 prose-pre:m-0">
-                        <ReactMarkdown
-                          remarkPlugins={[remarkGfm]}
-                          components={{
-                          p: ({ children }) => <p className="mb-2 last:mb-0 word-break break-words">{children}</p>,
-                          ul: ({ children }) => <ul className="mb-2 last:mb-0 pl-4 word-break break-words">{children}</ul>,
-                          ol: ({ children }) => <ol className="mb-2 last:mb-0 pl-4 word-break break-words">{children}</ol>,
-                          blockquote: ({ children }) => <blockquote className="mb-2 last:mb-0 border-l-4 border-muted-foreground/20 pl-4 italic word-break break-words">{children}</blockquote>,
-                          code: ({ children, className, ...props }) => {
-                            const isInline = !className?.includes('language-')
-                            return isInline ? (
-                              <code className="bg-muted px-1 py-0.5 rounded text-xs font-mono word-break break-all" {...props}>
-                                {children}
-                              </code>
-                            ) : (
-                              <pre className="bg-muted p-2 rounded text-xs font-mono overflow-x-auto my-2">
-                                <code className="word-break break-all" {...props}>
-                                  {children}
-                                </code>
-                              </pre>
-                            )
-                          },
-                          table: ({ children }) => <div className="overflow-x-auto my-2"><table className="min-w-full">{children}</table></div>,
-                          th: ({ children }) => <th className="border px-2 py-1 text-left font-semibold bg-muted/50">{children}</th>,
-                          td: ({ children }) => <td className="border px-2 py-1 word-break break-words">{children}</td>,
-                        }}
-                        >
-                          {item.content}
-                        </ReactMarkdown>
-                      </div>
-                    </div>
-                  </div>
+                  <ContentRenderer
+                    key={idx}
+                    item={item}
+                    colors={{ bg: colors.bg, border: colors.border }}
+                    tagClassName={getTagStyles(item.type)}
+                  />
                 ))}
               </div>
             )}
