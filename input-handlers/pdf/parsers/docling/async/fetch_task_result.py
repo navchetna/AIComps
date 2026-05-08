@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 import requests
 
-DEFAULT_BASE_URL = "http://localhost:8000"
+DEFAULT_BASE_URL = "http://134.191.217.242:8069/parse-pdf-v1"
 DEFAULT_INTERVAL = 2.0
 TERMINAL_STATUSES = {"done", "failed"}
 
@@ -59,7 +59,7 @@ def _download(session: requests.Session, url: str, out_dir: Path,
 
 def _poll(session: requests.Session, base_url: str, task_id: str,
           interval: float) -> dict:
-    url = f"{base_url}/tasks/{task_id}"
+    url = f"{base_url}/api/poll/{task_id}"
     last_status: str | None = None
     while True:
         resp = session.get(url, timeout=30)
@@ -103,8 +103,8 @@ def main() -> int:
         print(f"  done in {elapsed:.2f}s")
 
     print(f"  saving to {out_dir}")
-    for kind in ("markdown", "pdf", "tree"):
-        url = f"{base_url}/tasks/{args.task_id}/{kind}"
+    for kind in ("markdown", "tree"):
+        url = f"{base_url}/api/results/{args.task_id}/{kind}"
         saved = _download(session, url, out_dir, fallback=f"{args.task_id}.{kind}")
         if saved:
             print(f"    + {saved.name}")
@@ -112,7 +112,7 @@ def main() -> int:
     if args.no_images:
         return 0
 
-    listing = session.get(f"{base_url}/tasks/{args.task_id}/images", timeout=30)
+    listing = session.get(f"{base_url}/api/results/{args.task_id}/images", timeout=30)
     if listing.status_code != 200:
         return 0
     images = listing.json().get("images", [])
