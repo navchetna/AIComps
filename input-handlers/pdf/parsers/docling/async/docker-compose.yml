@@ -1,0 +1,24 @@
+services:
+  pdf-pipeline:
+    build: .
+    image: pdf-pipeline:latest
+    container_name: pdf-pipeline
+    # Run as the host user so files written into the bind-mounted
+    # ./outputs directory are owned by you, not root.
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      - "8010:8000"
+    environment:
+      # Point at your vLLM running on the host. host.docker.internal is
+      # mapped to the host gateway via extra_hosts below (Linux Docker).
+      VLM_URL: "http://host.docker.internal:8007/v1/chat/completions"
+      TASKS_DB_PATH: "/data/tasks.db"
+    volumes:
+      - ./outputs:/app/outputs
+      - pdf-pipeline-db:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  pdf-pipeline-db:

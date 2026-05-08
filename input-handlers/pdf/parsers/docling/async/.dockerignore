@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+.git/
+.gitignore
+.idea/
+.vscode/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# runtime artifacts that must NOT be baked into the image
+outputs/
+tasks.db
+tasks.db-wal
+tasks.db-shm
+*.log
