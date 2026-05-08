@@ -12,23 +12,22 @@ Submit a PDF, receive a `task_id`, then poll for status and download artifacts w
 # 1. Submit a PDF
 curl -F user=<user> \
      -F file=@/path/to/document.pdf \
-     http://localhost:8000/tasks
+     http://134.191.217.242:8069/parse-pdf-v1/api/convert
 # → {"task_id":"<uuid>","status":"pending", ...}
 
 # 2. Poll status
-curl http://localhost:8000/tasks/dae13df3-cd08-4bb6-ab6d-7f192ea518be
+curl http://134.191.217.242:8069/parse-pdf-v1/api/poll/<task-id>
 
 # 3. When status == "done", download what you need
-curl -OJ http://localhost:8000/tasks/<task_id>/markdown   # → <stem>.md
-curl -OJ http://localhost:8000/tasks/<task_id>/tree       # → <stem>_output_tree.json
-curl -s  http://localhost:8000/tasks/<task_id>/images | jq
+curl -OJ http://134.191.217.242:8069/parse-pdf-v1/api/results/<task_id>/markdown   # → <stem>.md
+curl -OJ http://134.191.217.242:8069/parse-pdf-v1/api/results/<task_id>/tree       # → <stem>_output_tree.json
+curl -s  http://134.191.217.242:8069/parse-pdf-v1/api/results/<task_id>/images | jq
 ```
 
 The bundled client `fetch_task_result.py` polls and saves the markdown + PDF in one shot:
 
 ```bash
 python fetch_task_result.py <task_id>
-python fetch_task_result.py <task_id> --base-url http://remote-host:8000
 ```
 
 ---
@@ -53,16 +52,16 @@ Status transitions are enforced server-side; terminal states are immutable.
 
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/tasks` | Submit a PDF, get a `task_id`. |
-| `GET`  | `/tasks/{task_id}` | Poll task status / metadata. |
-| `GET`  | `/tasks/{task_id}/markdown` | Download the rendered Markdown (`text/plain`). |
-| `GET`  | `/tasks/{task_id}/tree` | Download the structured tree JSON (`application/json`). |
-| `GET`  | `/tasks/{task_id}/images` | List all extracted figures with metadata + URLs. |
-| `GET`  | `/tasks/{task_id}/images/{page}/{filename}` | Download a single figure (PNG/JPEG/WebP). |
+| `POST` | `/api/convert` | Submit a PDF, get a `task_id`. |
+| `GET`  | `/api/poll/{task_id}` | Poll task status / metadata. |
+| `GET`  | `/api/results/{task_id}/markdown` | Download the rendered Markdown (`text/plain`). |
+| `GET`  | `/api/results/{task_id}/tree` | Download the structured tree JSON (`application/json`). |
+| `GET`  | `/api/results/{task_id}/images` | List all extracted figures with metadata + URLs. |
+| `GET`  | `/api/results/{task_id}/images/{page}/{filename}` | Download a single figure (PNG/JPEG/WebP). |
 
 ---
 
-### `POST /tasks`
+### `POST /api/convert`
 
 Submit a PDF for processing.
 
@@ -97,12 +96,12 @@ Submit a PDF for processing.
 ```bash
 curl -F user=<user> \
      -F file=@/path/to/document.pdf \
-     http://localhost:8000/tasks
+     http://134.191.217.242:8069/parse-pdf-v1/api/convert
 ```
 
 ---
 
-### `GET /tasks/{task_id}`
+### `GET /api/poll/{task_id}`
 
 Fetch task state. Safe to call repeatedly.
 
@@ -133,12 +132,12 @@ When `failed`, `result` is `null` and `error` carries the message.
 **Example**
 
 ```bash
-curl http://localhost:8000/tasks/<task_id>
+curl http://134.191.217.242:8069/parse-pdf-v1/api/poll/<task_id>
 ```
 
 ---
 
-### `GET /tasks/{task_id}/markdown`
+### `GET /api/results/{task_id}/markdown`
 
 Returns the rendered Markdown as `text/markdown; charset=utf-8`. The response sets `Content-Disposition` so `curl -OJ` saves it as `<original_stem>.md`.
 
@@ -152,27 +151,27 @@ Returns the rendered Markdown as `text/markdown; charset=utf-8`. The response se
 
 ```bash
 # -OJ honors the server-supplied filename
-curl -OJ http://localhost:8000/tasks/<task_id>/markdown
+curl -OJ http://134.191.217.242:8069/parse-pdf-v1/api/results/<task_id>/markdown
 ```
 
 ---
 
-### `GET /tasks/{task_id}/tree`
+### `GET /api/results/{task_id}/tree`
 
 Returns the structured tree JSON produced by the tree parser. The response sets `Content-Disposition` so `curl -OJ` saves it as `<original_stem>_output_tree.json`.
 
 **Example**
 
 ```bash
-curl -OJ http://localhost:8000/tasks/<task_id>/tree
+curl -OJ http://134.191.217.242:8069/parse-pdf-v1/api/results/<task_id>/tree
 
 # Or pipe straight into jq
-curl -s http://localhost:8000/tasks/<task_id>/tree | jq '.children | length'
+curl -s http://134.191.217.242:8069/parse-pdf-v1/api/results/<task_id>/tree | jq '.children | length'
 ```
 
 ---
 
-### `GET /tasks/{task_id}/images`
+### `GET /api/results/{task_id}/images`
 
 Lists every figure extracted for the task. Returns metadata only; download each image via the supplied `url`.
 
@@ -187,13 +186,13 @@ Lists every figure extracted for the task. Returns metadata only; download each 
       "page": 1,
       "name": "figure_1.png",
       "size": 18234,
-      "url": "/tasks/<task_id>/images/page_1/figure_1.png"
+      "url": "/api/results/<task_id>/images/page_1/figure_1.png"
     },
     {
       "page": 6,
       "name": "figure_20.png",
       "size": 9412,
-      "url": "/tasks/<task_id>/images/page_6/figure_20.png"
+      "url": "/api/results/<task_id>/images/page_6/figure_20.png"
     }
   ]
 }
@@ -207,14 +206,14 @@ If no figures were extracted, `count` is `0` and `images` is empty.
 TASK=<task_id>
 
 # List images
-curl -s http://localhost:8000/tasks/$TASK/images | jq
+curl -s http://134.191.217.242:8069/parse-pdf-v1/api/convert/$TASK/images | jq
 
 # Download every figure into ./figures/page_<n>/<name>
-curl -s http://localhost:8000/tasks/$TASK/images \
+curl -s http://134.191.217.242:8069/parse-pdf-v1/api/convert/$TASK/images \
   | jq -r '.images[] | "\(.url)\t\(.page)\t\(.name)"' \
   | while IFS=$'\t' read -r url page name; do
       mkdir -p "figures/page_${page}"
-      curl -s -o "figures/page_${page}/${name}" "http://localhost:8000${url}"
+      curl -s -o "figures/page_${page}/${name}" "http://134.191.217.242:8069/parse-pdf-v1${url}"
     done
 ```
 
@@ -222,7 +221,7 @@ curl -s http://localhost:8000/tasks/$TASK/images \
 
 ---
 
-### `GET /tasks/{task_id}/images/{page}/{filename}`
+### `GET /api/results/{task_id}/images/{page}/{filename}`
 
 Downloads a single figure. `page` must match `page_<int>`; `filename` is restricted to `[A-Za-z0-9._-]+` and one of `.png .jpg .jpeg .webp`.
 
@@ -238,7 +237,7 @@ The path is resolved and confined to the task's `figures/` directory — symlink
 **Example**
 
 ```bash
-curl -OJ http://localhost:8000/tasks/<task_id>/images/page_6/figure_20.png
+curl -OJ http://134.191.217.242:8069/parse-pdf-v1/api/results/<task_id>/images/page_6/figure_20.png
 ```
 
 ---
@@ -251,7 +250,7 @@ curl -OJ http://localhost:8000/tasks/<task_id>/images/page_6/figure_20.png
 | `/tree` | `<original_stem>_output_tree.json` |
 | `/images/.../*.png` | `<figure>.png` (URL already ends in filename, `-O` works) |
 
-All three task artifact endpoints set `Content-Disposition`, so prefer `curl -OJ`. Plain `curl -O` on `/markdown`, `/pdf`, or `/tree` saves files literally named `markdown` / `pdf` / `tree`.
+All three task artifact endpoints set `Content-Disposition`, so prefer `curl -OJ`. Plain `curl -O` on `/markdown` or `/tree` saves files literally named `markdown` / `tree`.
 
 ---
 
