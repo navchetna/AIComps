@@ -28,7 +28,7 @@ docker run -d --rm -p 8000:8000 \
     -e VLLM_CPU_OMP_THREADS_BIND="0-31|32-63" \
     -e VLLM_ENGINE_ITERATION_TIMEOUT_S=600 \
     -e VLLM_ALLOW_LONG_MAX_MODEL_LEN=1 \
-    -e LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4:" \
+    -e LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4:/opt/venv/lib/libiomp5.so:${LD_PRELOAD}" \
     vllm-cpu-env \
     lightonai/LightOnOCR-2-1B \
     --host 0.0.0.0 \
