@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pdf-pipeline-config
+  namespace: pdf-pipeline
+data:
+  # Internal Enterprise Inference LightOnOCR vLLM endpoint.
+  VLM_URL: "http://vllm-lightonocr-2-1b-cpu-service.default.svc.cluster.local/v1/chat/completions"
+  TASKS_DB_PATH: "/data/tasks.db"

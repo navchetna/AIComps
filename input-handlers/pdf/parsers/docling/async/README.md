@@ -6,6 +6,84 @@ Submit a PDF, receive a `task_id`, then poll for status and download artifacts w
 
 ---
 
+## Before you start: bind-mount permissions
+
+The container writes artifacts to `./outputs` on the host. To avoid
+`PermissionError: [Errno 13] Permission denied: 'outputs/<user>'`, the
+container must run as **your** UID/GID and `./outputs` must be owned by
+that same user.
+
+Bash does not export `UID` by default, so set both explicitly before
+`docker compose up`:
+
+```bash
+cd input-handlers/pdf/parsers/docling/async
+
+# Make sure outputs/ is owned by you (fixes a pre-existing root-owned dir)
+mkdir -p outputs
+sudo chown -R "$(id -u):$(id -g)" outputs
+
+# Export UID/GID for docker-compose substitution
+export UID GID=$(id -g)
+
+docker compose up -d --force-recreate
+```
+
+> **If you need `sudo` to run docker:** `sudo` strips your environment, so
+> `${UID:-1000}` falls back to the default `1000` and the container ends up
+> running as the wrong user. Pass the values through explicitly:
+>
+> ```bash
+> sudo -E UID="$(id -u)" GID="$(id -g)" docker compose up -d --force-recreate
+> ```
+>
+> The long-term fix is to add your user to the `docker` group
+> (`sudo usermod -aG docker $USER`, then log out/in) so you don't need
+> `sudo` for docker at all.
+
+Verify the container is running as you:
+
+```bash
+docker inspect pdf-pipeline --format '{{.Config.User}}'
+# → should print "<your-uid>:<your-gid>" (matching `id -u`:`id -g`)
+```
+
+### Already started the container as the wrong user?
+
+If a previous `docker compose up` ran as the default `1000:1000`, both the
+bind-mounted `./outputs` directory **and** the named volume backing
+`/data/tasks.db` may now be owned by UID 1000. Symptoms:
+
+- `PermissionError: [Errno 13] Permission denied: 'outputs/<user>'`
+- `sqlite3.OperationalError: attempt to write a readonly database`
+
+Re-own both before restarting (keeps task history and artifacts):
+
+```bash
+# Fix the bind mount
+sudo chown -R "$(id -u):$(id -g)" outputs
+
+# Fix the named volume holding the SQLite task DB
+sudo docker compose down
+sudo docker run --rm -v pdf-pipeline-db:/data alpine \
+    chown -R "$(id -u):$(id -g)" /data
+
+# Restart with the correct UID/GID
+sudo -E UID="$(id -u)" GID="$(id -g)" docker compose up -d
+```
+
+Or, if you don't care about task history, wipe the volume entirely
+(`./outputs` artifacts are not affected):
+
+```bash
+sudo docker compose down -v
+sudo -E UID="$(id -u)" GID="$(id -g)" docker compose up -d
+```
+
+See [INSTALL.md](INSTALL.md) for the full setup guide.
+
+---
+
 ## Quick start
 
 ```bash
@@ -266,3 +344,81 @@ All three task artifact endpoints set `Content-Disposition`, so prefer `curl -OJ
 | `413` | Upload exceeded the 200 MB cap. |
 
 All errors are JSON: `{"detail": "..."}`.
+
+---
+
+## Kubernetes deployment
+
+Manifests live in `manifests/` and are wired together with Kustomize.
+
+### 1. Build and load the image onto your node(s)
+
+```bash
+cd input-handlers/pdf/parsers/docling/async
+
+# Build the image directly into the k8s.io containerd namespace so Kubernetes
+# can use it without a registry pull.
+sudo nerdctl --namespace k8s.io build -t pdf-pipeline:latest .
+```
+
+`nerdctl` is a Docker-compatible CLI backed by containerd.  Building into the
+`k8s.io` namespace means the image is immediately visible to the kubelet — no
+`docker save / ctr import` dance required.
+
+If you run a multi-node cluster push the image to a registry instead and
+update the `image:` field in `manifests/deployment.yaml` accordingly, then
+set `imagePullPolicy: Always`.
+
+### 2. Set the VLM URL
+
+Edit `manifests/configmap.yaml` and replace the placeholder value for
+`VLM_URL` with the actual endpoint where your vLLM (or compatible) server is
+reachable from inside the cluster:
+
+```yaml
+VLM_URL: "http://<node-ip-or-service>:8007/v1/chat/completions"
+```
+
+### 3. Deploy
+
+```bash
+kubectl apply -k manifests/
+```
+
+This creates the `pdf-pipeline` namespace, ConfigMap, two PVCs (outputs +
+SQLite DB), the Deployment, and both Services (ClusterIP + NodePort).
+
+### 4. Verify
+
+```bash
+# Watch the pod come up
+kubectl -n pdf-pipeline get pods -w
+
+# Check logs
+kubectl -n pdf-pipeline logs -l app=pdf-pipeline -f
+```
+
+### 5. Access the API
+
+From any node in the cluster the API is available on NodePort **30010**:
+
+```bash
+curl http://<node-ip>:30010/docs
+```
+
+From inside the cluster use the ClusterIP service:
+
+```bash
+curl http://pdf-pipeline.pdf-pipeline.svc.cluster.local:8010/docs
+```
+
+### Teardown
+
+```bash
+# Delete all resources (keeps the PVCs and their data)
+kubectl delete -k manifests/
+
+# Also delete persistent data
+kubectl -n pdf-pipeline delete pvc pdf-pipeline-outputs pdf-pipeline-db
+kubectl delete namespace pdf-pipeline
+```
