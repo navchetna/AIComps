@@ -8,6 +8,7 @@ from docling.datamodel.pipeline_options import VlmPipelineOptions
 from docling.datamodel.pipeline_options_vlm_model import ApiVlmOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling.pipeline.vlm_pipeline import VlmPipeline
+from docling.datamodel.settings import settings
 
 from tree_parser.treeparser import extract_toc, save_toc, process_pdf, TreeParser
 from tree_parser.tree import Tree
@@ -18,7 +19,7 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 logger = logging.getLogger(__name__)
-
+settings.perf.page_batch_size = 64 
 
 def output_exists(file_dir: Path, filename: str) -> bool:
     """Check if the output directory already has processed results."""
@@ -44,7 +45,7 @@ def convert_with_vlm(pdf_path: Path, output_path: Path) -> None:
         params={
             "model": "lightonai/LightOnOCR-2-1B",
         },
-        # concurrency=64,
+        concurrency=64,
         timeout=600,
     )
     pipeline_options = VlmPipelineOptions(
