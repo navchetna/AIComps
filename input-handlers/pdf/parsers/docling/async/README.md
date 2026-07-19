@@ -16,7 +16,7 @@ curl -F user=<user> \
 # → {"task_id":"<uuid>","status":"pending", ...}
 
 # 2. Poll status
-curl http://134.191.217.242:8069/parse-pdf-v1/api/poll/<task-id>
+curl http://134.191.217.242:8069/parse-pdf-v1/api/poll/7517e618-fd51-4915-a78f-3c7abe80f538
 
 # 3. When status == "done", download what you need
 curl -OJ http://134.191.217.242:8069/parse-pdf-v1/api/results/<task_id>/markdown   # → <stem>.md
@@ -56,6 +56,7 @@ Status transitions are enforced server-side; terminal states are immutable.
 | `GET`  | `/api/poll/{task_id}` | Poll task status / metadata. |
 | `GET`  | `/api/results/{task_id}/markdown` | Download the rendered Markdown (`text/plain`). |
 | `GET`  | `/api/results/{task_id}/tree` | Download the structured tree JSON (`application/json`). |
+| `GET`  | `/api/results/{task_id}/toc` | Download the table of contents (`text/plain`). |
 | `GET`  | `/api/results/{task_id}/images` | List all extracted figures with metadata + URLs. |
 | `GET`  | `/api/results/{task_id}/images/{page}/{filename}` | Download a single figure (PNG/JPEG/WebP). |
 
@@ -248,9 +249,10 @@ curl -OJ http://134.191.217.242:8069/parse-pdf-v1/api/results/<task_id>/images/p
 |---|---|
 | `/markdown` | `<original_stem>.md` |
 | `/tree` | `<original_stem>_output_tree.json` |
+| `/toc` | `<original_stem>_toc.txt` |
 | `/images/.../*.png` | `<figure>.png` (URL already ends in filename, `-O` works) |
 
-All three task artifact endpoints set `Content-Disposition`, so prefer `curl -OJ`. Plain `curl -O` on `/markdown` or `/tree` saves files literally named `markdown` / `tree`.
+All task artifact endpoints set `Content-Disposition`, so prefer `curl -OJ`. Plain `curl -O` on `/markdown`, `/tree`, or `/toc` saves files literally named `markdown`, `tree`, or `toc`.
 
 ---
 

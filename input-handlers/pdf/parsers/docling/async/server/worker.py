@@ -248,6 +248,7 @@ def run_pipeline(
             "pdf_path":      str(final_dir / f"{stem}.pdf"),
             "markdown_path": str(final_dir / f"{stem}.md"),
             "tree_path":     str(final_dir / "output_tree.json"),
+            "toc_path":      str(final_dir / "toc.txt"),
             "elapsed_s":     round(elapsed, 2),
         }
     finally:
