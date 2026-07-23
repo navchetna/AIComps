@@ -1,0 +1,26 @@
+---
+# Persistent storage for /app/outputs (PDF artefacts: markdown, figures, etc.)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pdf-pipeline-outputs
+  namespace: pdf-pipeline
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+# Persistent storage for /data (SQLite task database)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pdf-pipeline-db
+  namespace: pdf-pipeline
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
