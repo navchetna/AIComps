@@ -23,16 +23,17 @@ spec:
       # /app/outputs and /data directories.
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
-        fsGroup: 1000
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
 
       containers:
         - name: pdf-pipeline
-          image: pdf-pipeline:latest
+          image: ervin0307/pdf-pipeline:latest
           # IfNotPresent: use the locally built image; change to Always once
           # you push to a registry so nodes can pull updates.
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 8000
@@ -76,8 +77,9 @@ spec:
 
       volumes:
         - name: outputs
-          persistentVolumeClaim:
-            claimName: pdf-pipeline-outputs
+          hostPath:
+            path: /home/ubuntu/ecasteli/AIComps/input-handlers/pdf/parsers/docling/async/outputs
+            type: DirectoryOrCreate
         - name: db
           persistentVolumeClaim:
             claimName: pdf-pipeline-db

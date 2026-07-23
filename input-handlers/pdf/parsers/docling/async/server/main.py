@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 import re
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -19,8 +20,8 @@ executor = ThreadPoolExecutor(max_workers=4)
 # All task artifacts are written here, relative to wherever the server runs.
 # Uploads are streamed straight into the system temp dir and deleted after
 # the worker has copied them into the task's output directory.
-OUTPUT_ROOT = Path("outputs")
-MAX_UPLOAD_BYTES = 200 * 1024 * 1024  # 200 MB hard cap
+OUTPUT_ROOT = Path(os.getenv("OUTPUTS_ROOT", "outputs"))
+MAX_UPLOAD_BYTES = 400 * 1024 * 1024  # 400 MB hard cap
 ALLOWED_SUFFIXES = {".pdf"}
 
 # Keep stems filesystem-safe but human-readable.
