@@ -11,10 +11,11 @@ Production‑ready, modular AI components to accelerate document and text proces
 
 | Layer | Purpose | Notes | Usage |
 | --- | --- | --- | --- |
-| [Input Handlers](input-handlers/README.md) | Ingest and prepare inputs (PDFs, web pages) | PDF parsing client + viewer tooling | [README](input-handlers/README.md) |
+| [Input Handlers](input-handlers/README.md) | Ingest and prepare inputs (PDFs) | PDF parsing services + DocFlow viewer | [README](input-handlers/README.md) |
 | [Model Serving](model-serving/README.md) | LLM and model inference services | Serving engines: Groq, vLLM, Ollama | [README](model-serving/README.md) |
-| [Tasks/Services](tasks/README.md) | Domain tasks (dataprep, retrievers, summarization, tagging) | Each task has its own Dockerfile/requirements | [README](tasks/README.md) |
+| [Tasks/Services](tasks/README.md) | Domain tasks (dataprep, retrievers, summarization, tagging, speech) | Each task has its own Dockerfile/requirements | [README](tasks/README.md) |
 | [Models](models/README.md) | Embedding and reranking microservices | Multiple backend options: OVMS, TEI | [README](models/README.md) |
+| [Comps](comps/README.md) | Reusable standalone utilities and microservices | Knowledge graph, vector store | [README](comps/README.md) |
 
 Here's what each of the layers include, with links to the relevant READMEs.
 
@@ -35,10 +36,10 @@ After installation, you can navigate into any of the layers (input-handlers, mod
 
 | Component | Description | Usage |
 | --- | --- | --- |
-| PDF Parser (Docling) | Parse PDFs into structured output using Docling | [README](input-handlers/pdf/parsers/docling/README.md) |
+| PDF Pipeline API (Docling, async) | Asynchronous PDF → Markdown/Tree/Figures service backed by a VLM; submit a PDF, poll a `task_id`, download artifacts. Ships with Docker Compose and Kubernetes manifests | [README](input-handlers/pdf/parsers/docling/async/README.md) |
+| PDF Parser (Docling, sync) | Synchronous Docling VLM pipeline for one-off PDF parsing | [README](input-handlers/pdf/parsers/docling/sync/README.md) |
 | PDF Parser (Marker) | Parse PDFs into structured output using Marker | [README](input-handlers/pdf/parsers/marker/README.md) |
-| PDF Viewer | A tool to visualize parsed content with RBAC enforcement | [README](input-handlers/pdf/viewer/README.md) |
-| Web Crawler | Crawl web content to feed downstream tasks | - |
+| DocFlow (PDF Viewer) | Document management system to browse parsed content, with authentication, role/group-based access control, admin panel, and dark mode. Production deployment via Docker + nginx under [install/](input-handlers/pdf/viewer/install) | [README](input-handlers/pdf/viewer/README.md) |
 
 ---
 
@@ -72,7 +73,8 @@ These are microservices for common RAG/text workflows. Each subfolder contains `
 | --- | --- | --- |
 | ASR (Audio-Speech-Recognition) | Convert speech to text | [README](tasks/speech/asr/Wav2vec2/README.md) |
 | Translation | For Indic translations | [README](tasks/speech/translation/IndicTrans2/README.md) |
-| TTS (Text-to-Speech) | Convert text to speech | [README](tasks/speech/text2speech/fastspeech2_HS/README.md) |
+| TTS (FastSpeech2) | Convert text to speech | [README](tasks/speech/text2speech/fastspeech2_HS/README.md) |
+| TTS (Svara) | Svara TTS model served via vLLM | [README](tasks/speech/text2speech/svara/README.md) |
 
 ### - Images
 
@@ -98,18 +100,16 @@ These are microservices for common RAG/text workflows. Each subfolder contains `
 
 ---
 
-<!-- ## Reusable Components (Comps)
+## [Comps](comps/README.md)
+
+Reusable, standalone utilities and microservices that can be composed into larger workflows.
 
 | Component | Description | Usage |
 | --- | --- | --- |
-| Vector Store API | HTTP API for vector storage operations | [README](comps/vector-store/README.md) |
-| Vector Store Cleanup | Cleanup/maintenance jobs (e.g., via CronJob) | [README](comps/vector-store/README.md) |
-| K8s Manifests | Namespace, RBAC, API Deployment, CronJob | [README](comps/vector-store/README.md) |
-| PDF DataPrep Script | Utility script for PDF‑focused preparation workflows | [Script](comps/pdf-dataprep.py) |
+| Knowledge Graph | FastAPI framework that ingests documents into a Neo4j knowledge graph (Groq LLM for entity extraction) for RAG retrieval | [README](comps/knowledge-graph/README.md) |
+| Vector Store | Qdrant instance manager API + cleanup job, with Dockerfiles and Kubernetes manifests | [README](comps/vector-store/README.md) |
 
-See component‑level docs: [comps/vector-store/README.md](comps/vector-store/README.md). -->
-<!-- 
---- -->
+---
 
 ## [Models](models/README.md)
 
