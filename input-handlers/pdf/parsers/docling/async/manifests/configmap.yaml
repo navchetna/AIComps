@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pdf-pipeline-config
+  namespace: pdf-pipeline
+data:
+  # In-cluster vLLM LightOn OCR endpoint (vllm-lighton-ocr-cpu-service, default namespace).
+  VLM_URL: "http://vllm-lighton-ocr-cpu-service.default.svc.cluster.local/v1/chat/completions"
+  TASKS_DB_PATH: "/data/tasks.db"
+  OUTPUTS_ROOT: "/app/outputs"

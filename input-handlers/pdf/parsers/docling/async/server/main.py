@@ -21,7 +21,7 @@ executor = ThreadPoolExecutor(max_workers=4)
 # Uploads are streamed straight into the system temp dir and deleted after
 # the worker has copied them into the task's output directory.
 OUTPUT_ROOT = Path(os.getenv("OUTPUTS_ROOT", "outputs"))
-MAX_UPLOAD_BYTES = 200 * 1024 * 1024  # 200 MB hard cap
+MAX_UPLOAD_BYTES = 400 * 1024 * 1024  # 400 MB hard cap
 ALLOWED_SUFFIXES = {".pdf"}
 
 # Keep stems filesystem-safe but human-readable.
@@ -196,6 +196,7 @@ async def get_task(task_id: str):
 _ARTIFACT_KEYS = {
     "markdown": "markdown_path",
     "tree":     "tree_path",
+    "toc":      "toc_path",
 }
 
 
@@ -249,6 +250,13 @@ async def get_tree(task_id: str):
     path = _resolve_artifact(task_id, "tree")
     filename = f"{_download_stem(task_id)}_output_tree.json"
     return FileResponse(path, media_type="application/json", filename=filename)
+
+
+@app.get("/api/results/{task_id}/toc")
+async def get_toc(task_id: str):
+    path = _resolve_artifact(task_id, "toc")
+    filename = f"{_download_stem(task_id)}_toc.txt"
+    return FileResponse(path, media_type="text/plain; charset=utf-8", filename=filename)
 
 
 # ── Images ────────────────────────────────────────────────────────────────────

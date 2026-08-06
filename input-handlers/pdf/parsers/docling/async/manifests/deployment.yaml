@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pdf-pipeline
+  namespace: pdf-pipeline
+  labels:
+    app: pdf-pipeline
+spec:
+  # Keep replicas: 1 — the app runs a single-process uvicorn server with an
+  # in-process ThreadPoolExecutor and a local SQLite task store.  Scaling
+  # horizontally would require an external task DB (e.g. Postgres/Redis) and
+  # a shared ReadWriteMany volume; that is a separate concern.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pdf-pipeline
+  template:
+    metadata:
+      labels:
+        app: pdf-pipeline
+    spec:
+      # Run as a non-root user (UID 1000) matching the image's world-writable
+      # /app/outputs and /data directories.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+
+      containers:
+        - name: pdf-pipeline
+          image: ervin0307/pdf-pipeline:latest
+          # IfNotPresent: use the locally built image; change to Always once
+          # you push to a registry so nodes can pull updates.
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: pdf-pipeline-config
+
+          volumeMounts:
+            - name: outputs
+              mountPath: /app/outputs
+            - name: db
+              mountPath: /data
+
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "4"
+              memory: "8Gi"
+
+          livenessProbe:
+            httpGet:
+              path: /docs
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /docs
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+      volumes:
+        - name: outputs
+          hostPath:
+            path: /home/ubuntu/ecasteli/AIComps/input-handlers/pdf/parsers/docling/async/outputs
+            type: DirectoryOrCreate
+        - name: db
+          persistentVolumeClaim:
+            claimName: pdf-pipeline-db

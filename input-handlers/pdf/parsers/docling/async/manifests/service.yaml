@@ -1,0 +1,39 @@
+---
+# ClusterIP — internal access within the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: pdf-pipeline
+  namespace: pdf-pipeline
+  labels:
+    app: pdf-pipeline
+spec:
+  selector:
+    app: pdf-pipeline
+  ports:
+    - name: http
+      port: 8010        # matches the docker-compose host port convention
+      targetPort: 8000
+      protocol: TCP
+  type: ClusterIP
+---
+# NodePort — exposes the service on every cluster node at port 30010 so you
+# can reach it from outside the cluster with http://<node-ip>:30010.
+# Remove this resource (or the nodePort field) if you use an Ingress instead.
+apiVersion: v1
+kind: Service
+metadata:
+  name: pdf-pipeline-nodeport
+  namespace: pdf-pipeline
+  labels:
+    app: pdf-pipeline
+spec:
+  selector:
+    app: pdf-pipeline
+  ports:
+    - name: http
+      port: 8010
+      targetPort: 8000
+      nodePort: 30010
+      protocol: TCP
+  type: NodePort

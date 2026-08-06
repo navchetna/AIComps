@@ -13,6 +13,7 @@ from docling.datamodel.pipeline_options import VlmPipelineOptions
 from docling.datamodel.pipeline_options_vlm_model import ApiVlmOptions, ResponseFormat
 from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling.pipeline.vlm_pipeline import VlmPipeline
+from docling.datamodel.settings import settings
 
 from tree_parser.treeparser import save_toc, process_pdf, TreeParser
 from tree_parser.tree import Tree
@@ -27,6 +28,8 @@ BLANK_DETECT_SCALE = 1.0   # 72 dpi is plenty for blankness
 BLANK_MEAN_MIN     = 245   # near-white background
 BLANK_STDDEV_MAX   = 8     # very low variance => no real content
 
+settings.perf.page_batch_size = 64 
+
 
 class PipelineError(RuntimeError):
     """Raised when any step of the pipeline fails or produces invalid output."""
@@ -40,7 +43,7 @@ def _build_converter() -> DocumentConverter:
         timeout=180,
         scale=2.77,
         temperature=0.0,
-        concurrency=4,
+        concurrency=64,
         response_format=ResponseFormat.MARKDOWN,
     )
     pipeline_options = VlmPipelineOptions(
@@ -245,6 +248,7 @@ def run_pipeline(
             "pdf_path":      str(final_dir / f"{stem}.pdf"),
             "markdown_path": str(final_dir / f"{stem}.md"),
             "tree_path":     str(final_dir / "output_tree.json"),
+            "toc_path":      str(final_dir / "toc.txt"),
             "elapsed_s":     round(elapsed, 2),
         }
     finally:

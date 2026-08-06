@@ -91,7 +91,7 @@ docker run -d -p 8000:8000 \
     -e VLLM_CPU_KVCACHE_SPACE=<KV cache space> \
     -e VLLM_CPU_OMP_THREADS_BIND=<CPU cores for inference> \
     -e VLLM_ALLOW_LONG_MAX_MODEL_LEN=1 \
-    -e LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4:" \
+    -e LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4:/opt/venv/lib/libiomp5.so:${LD_PRELOAD}" \
     -e TORCHINDUCTOR_COMPILE_THREADS=1 \
     -e VLLM_CPU_SGL_KERNEL=1 \
     vllm-cpu-env \
