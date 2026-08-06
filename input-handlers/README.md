@@ -6,9 +6,10 @@ This layer contains utilities that ingest raw inputs and produce structured outp
 
 | Component | Description | Usage |
 | --- | --- | --- |
-| PDF Parser (Docling) | Parse PDFs into structured output using Docling | [README](pdf/parsers/docling/README.md) |
+| PDF Pipeline API (Docling, async) | Asynchronous PDF → Markdown/Tree/Figures service backed by a VLM; submit a PDF, poll a `task_id`, download artifacts | [README](pdf/parsers/docling/async/README.md) |
+| PDF Parser (Docling, sync) | Synchronous Docling VLM pipeline for one-off PDF parsing | [README](pdf/parsers/docling/sync/README.md) |
 | PDF Parser (Marker) | Parse PDFs into structured output using Marker | [README](pdf/parsers/marker/README.md) |
-| PDF Viewer | Viewer app to visualize parsed PDF content | [README](pdf/viewer/README.md) |
+| DocFlow (PDF Viewer) | Document management system to browse parsed content, with authentication, role/group-based access control, admin panel, and dark mode | [README](pdf/viewer/README.md) |
 
 ## Quick start
 

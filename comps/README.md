@@ -6,8 +6,8 @@ This layer contains reusable, standalone utilities and microservices that can be
 
 | Component | Description | Docs | Path |
 | --- | --- | --- | --- |
-| Vector Store | Vector store API + cleanup job (Dockerfiles + Kubernetes manifests) | [README](vector-store/README.md) | [vector-store](vector-store) |
-| PDF DataPrep Script | Utility script for PDF-focused preparation workflows | [Script](pdf-dataprep.py) | [pdf-dataprep.py](pdf-dataprep.py) |
+| Knowledge Graph | FastAPI framework that ingests documents into a Neo4j knowledge graph (Groq LLM for entity extraction) for RAG retrieval | [README](knowledge-graph/README.md) | [knowledge-graph](knowledge-graph) |
+| Vector Store | Qdrant instance manager API + cleanup job (Dockerfiles + Kubernetes manifests) | [README](vector-store/README.md) | [vector-store](vector-store) |
 
 ## Notes
 

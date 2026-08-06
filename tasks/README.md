@@ -20,6 +20,7 @@ This layer contains runnable microservices for common document/text workflows (R
 | ASR (Wav2vec2) | Converts speech to text | [README](speech/asr/Wav2vec2/README.md) |
 | Translation (IndicTrans2) | Indic-focused translation | [README](speech/translation/IndicTrans2/README.md) |
 | TTS (fastspeech2_HS) | Converts text to speech | [README](speech/text2speech/fastspeech2_HS/README.md) |
+| TTS (Svara) | Svara TTS model served via vLLM | [README](speech/text2speech/svara/README.md) |
 
 ### Shared cores
 
