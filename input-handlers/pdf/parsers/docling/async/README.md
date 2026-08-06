@@ -6,6 +6,64 @@ Submit a PDF, receive a `task_id`, then poll for status and download artifacts w
 
 ---
 
+## Prerequisite: serve LightOnOCR with vLLM
+
+The pipeline does not bundle the model — it calls an OpenAI-compatible
+`/v1/chat/completions` endpoint serving `lightonai/LightOnOCR-2-1B`. Bring
+the model up before starting the pipeline.
+
+### 1. Pull the vLLM CPU image
+
+Pull the latest vLLM CPU image from ECR and tag it locally:
+
+```bash
+docker pull public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:latest
+docker tag public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:latest vllm-cpu-env
+```
+
+### 2. Start the vLLM Server
+
+```bash
+docker run -d --rm -p 8000:8000 \
+    --name vllm-lighton-ocr-1B \
+    --security-opt seccomp=unconfined \
+    --cap-add SYS_NICE \
+    --shm-size=8g \
+    -e VLLM_CPU_KVCACHE_SPACE=40 \
+    -e VLLM_CPU_OMP_THREADS_BIND="0-31|32-63" \
+    -e VLLM_ENGINE_ITERATION_TIMEOUT_S=600 \
+    -e VLLM_ALLOW_LONG_MAX_MODEL_LEN=1 \
+    -e LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4:/opt/venv/lib/libiomp5.so:${LD_PRELOAD}" \
+    vllm-cpu-env \
+    lightonai/LightOnOCR-2-1B \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --limit-mm-per-prompt '{"image": 1}' \
+    --mm-processor-cache-gb 0 \
+    --enable-prefix-caching \
+    -tp 2
+```
+
+### 3. Point the pipeline at it
+
+The pipeline reads the endpoint from the `VLM_URL` environment variable
+(default `http://localhost:8007/v1/chat/completions`). With the server
+above listening on port 8000, set it accordingly:
+
+- **Docker Compose:** in `docker-compose.yml`, set
+  `VLM_URL: "http://host.docker.internal:8000/v1/chat/completions"`
+- **Kubernetes:** in `manifests/configmap.yaml`, set `VLM_URL` to the
+  in-cluster endpoint (see [Kubernetes deployment](#kubernetes-deployment))
+
+Verify the model is up before submitting PDFs:
+
+```bash
+curl -s http://localhost:8000/v1/models | jq
+# → should list "lightonai/LightOnOCR-2-1B"
+```
+
+---
+
 ## Before you start: bind-mount permissions
 
 The container writes artifacts to `./outputs` on the host. To avoid
