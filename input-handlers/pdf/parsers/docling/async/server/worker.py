@@ -39,22 +39,6 @@ class PipelineError(RuntimeError):
 
 
 def _build_converter() -> DocumentConverter:
-    # Every concurrent page request competes for the same fixed 48-core budget on the
-    # single CPU-only LightOnOCR instance (see tender-eval's install/helm/lighton-ocr/) —
-    # throughput per request drops under contention rather than scaling, so completion time
-    # per page grows with how many pages are in flight at once. Originally ran this at
-    # concurrency=64 with only a 180s timeout, and every page missed it outright (11+
-    # concurrent "Read timed out" errors per document, PipelineError: VLM produced
-    # empty/too-small markdown on every attempt, even though single-request generation at
-    # ~50 tok/s only needs ~164s for the full max_tokens=8192 budget) — widened the timeout
-    # (180->3600->7200s) so contended-but-still-progressing requests finish instead of
-    # aborting. Separately, once VLM_URL was pointed at the LiteLLM gateway instead of the
-    # model's Service directly (see VLM_API_KEY above), a concurrency=64 burst of these
-    # large image-payload requests OOMKilled the gateway pod itself — it's sized for small
-    # text-only chat completions, not base64-encoded page images at this concurrency.
-    # Lowered to concurrency=16 to keep the gateway's memory footprint from that burst
-    # inbounds; multi-page documents still pipeline in parallel, just with less of it at
-    # once.
     vlm_config = ApiVlmOptions(
         url=VLM_URL,
         headers={"Authorization": f"Bearer {VLM_API_KEY}"} if VLM_API_KEY else {},
