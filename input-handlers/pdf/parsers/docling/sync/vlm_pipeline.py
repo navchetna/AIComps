@@ -40,13 +40,13 @@ def convert_with_vlm(pdf_path: Path, output_path: Path) -> None:
     logger.info("Running VLM pipeline to generate markdown …")
     vlm_config = ApiVlmOptions(
         url="http://localhost:8000/v1/chat/completions",
-        prompt="Convert this page to markdown.",
-        response_format="markdown",
+        prompt="",
+        response_format="lightonocr_markdown",
         params={
-            "model": "lightonai/LightOnOCR-2-1B",
+            "model": "lightonai/LightOnOCR-3-4B",
         },
         concurrency=64,
-        timeout=600,
+        timeout=60000,
     )
     pipeline_options = VlmPipelineOptions(
         vlm_options=vlm_config,
