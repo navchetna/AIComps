@@ -10,7 +10,7 @@ from PIL import Image, ImageStat
 
 from docling.datamodel.base_models import ConversionStatus, InputFormat
 from docling.datamodel.pipeline_options import VlmPipelineOptions
-from docling.datamodel.pipeline_options_vlm_model import ApiVlmOptions, ResponseFormat
+from docling.datamodel.pipeline_options_vlm_model import ApiVlmOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling.pipeline.vlm_pipeline import VlmPipeline
 from docling.datamodel.settings import settings
@@ -31,7 +31,7 @@ BLANK_DETECT_SCALE = 1.0   # 72 dpi is plenty for blankness
 BLANK_MEAN_MIN     = 245   # near-white background
 BLANK_STDDEV_MAX   = 8     # very low variance => no real content
 
-settings.perf.page_batch_size = 64 
+settings.perf.page_batch_size = 64
 
 
 class PipelineError(RuntimeError):
@@ -42,13 +42,13 @@ def _build_converter() -> DocumentConverter:
     vlm_config = ApiVlmOptions(
         url=VLM_URL,
         headers={"Authorization": f"Bearer {VLM_API_KEY}"} if VLM_API_KEY else {},
-        params=dict(model="lightonai/LightOnOCR-2-1B", max_tokens=8192),
+        params=dict(model="lightonai/LightOnOCR-3-4B", max_tokens=8192),
         prompt="",
         timeout=7200,
         scale=2.77,
         temperature=0.0,
-        concurrency=16,
-        response_format=ResponseFormat.MARKDOWN,
+        concurrency=64,
+        response_format="lightonocr_markdown",
     )
     pipeline_options = VlmPipelineOptions(
         vlm_options=vlm_config,

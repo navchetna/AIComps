@@ -5,7 +5,7 @@ Setup guide for the PDF Pipeline API.
 ## Prerequisites
 
 - **Docker** ≥ 24 with the Compose v2 plugin
-- A running **vLLM** server hosting `lightonai/LightOnOCR-2-1B`, reachable from the host
+- A running **vLLM** server hosting `lightonai/LightOnOCR-3-4B`, reachable from the host
 - ~6 GB free disk for the built image (CPU torch + docling)
 
 The service itself runs CPU-only. All heavy ML work happens in the external vLLM.

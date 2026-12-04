@@ -13,7 +13,7 @@ external user
   -> PDF pipeline API
   -> Docling VLM pipeline
   -> internal Kubernetes Service for LightOnOCR vLLM
-  -> lightonai/LightOnOCR-2-1B model pod
+  -> lightonai/LightOnOCR-3-4B model pod
 ```
 
 The PDF pipeline remains the public workflow API. The LightOnOCR vLLM endpoint is
@@ -105,7 +105,7 @@ For Enterprise Inference, the PDF pipeline should call the internal Kubernetes
 Service for the LightOnOCR vLLM deployment:
 
 ```yaml
-VLM_URL: "http://vllm-lightonocr-2-1b-cpu-service.default.svc.cluster.local/v1/chat/completions"
+VLM_URL: "http://vllm-lighton-ocr-cpu-service.default.svc.cluster.local/v1/chat/completions"
 ```
 
 The relevant application code is in `server/worker.py`:
@@ -115,8 +115,9 @@ VLM_URL = os.environ.get("VLM_URL", "http://localhost:8007/v1/chat/completions")
 
 ApiVlmOptions(
     url=VLM_URL,
-    params=dict(model="lightonai/LightOnOCR-2-1B", max_tokens=8192),
-    response_format=ResponseFormat.MARKDOWN,
+    params=dict(model="lightonai/LightOnOCR-3-4B", max_tokens=8192),
+    response_format="lightonocr_markdown",
+    concurrency=64,
 )
 ```
 
@@ -171,7 +172,7 @@ kubectl logs -f -n pdf-pipeline deploy/pdf-pipeline
 Verify the LightOnOCR service exists:
 
 ```bash
-kubectl get svc -n default vllm-lightonocr-2-1b-cpu-service
+kubectl get svc -n default vllm-lighton-ocr-cpu-service
 ```
 
 Verify the PDF pipeline namespace can reach the VLM service:
@@ -180,7 +181,7 @@ Verify the PDF pipeline namespace can reach the VLM service:
 kubectl run curl-lighton-check -n pdf-pipeline --rm -i \
   --image=curlimages/curl --restart=Never -- \
   curl -s -o /dev/null -w '%{http_code}\n' \
-  http://vllm-lightonocr-2-1b-cpu-service.default.svc.cluster.local/v1/models
+  http://vllm-lighton-ocr-cpu-service.default.svc.cluster.local/v1/models
 ```
 
 Expected result:
@@ -239,7 +240,7 @@ User request
   -> pdf-pipeline pod in namespace pdf-pipeline
   -> Docling VlmPipeline
   -> VLM_URL
-  -> http://vllm-lightonocr-2-1b-cpu-service.default.svc.cluster.local/v1/chat/completions
+  -> http://vllm-lighton-ocr-cpu-service.default.svc.cluster.local/v1/chat/completions
   -> LightOnOCR vLLM pod in namespace default
   -> markdown/tree/images written to pipeline PVCs
 ```

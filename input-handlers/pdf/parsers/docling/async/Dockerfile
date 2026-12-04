@@ -9,7 +9,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never
 
-# git is needed because requirements.txt has a git+https dep (tree-parser).
 # build-essential is a safety net for any sdist that needs to compile.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git \

@@ -1,6 +1,6 @@
 # PDF Pipeline API
 
-Asynchronous PDF → Markdown / Tree / Figures service backed by a VLM (LightOnOCR-2-1B served by vLLM).
+Asynchronous PDF → Markdown / Tree / Figures service backed by a VLM (LightOnOCR-3-4B served by vLLM).
 
 Submit a PDF, receive a `task_id`, then poll for status and download artifacts when the task reaches `done`.
 
@@ -8,8 +8,10 @@ Submit a PDF, receive a `task_id`, then poll for status and download artifacts w
 
 ## Prerequisite: serve LightOnOCR with vLLM
 
+For Intel XPU, follow the [vLLM v0.34.0 source build and launch instructions](../sync/README.md#intel-xpu-build-vllm-from-source).
+
 The pipeline does not bundle the model — it calls an OpenAI-compatible
-`/v1/chat/completions` endpoint serving `lightonai/LightOnOCR-2-1B`. Bring
+`/v1/chat/completions` endpoint serving `lightonai/LightOnOCR-3-4B`. Bring
 the model up before starting the pipeline.
 
 ### 1. Pull the vLLM CPU image
@@ -25,7 +27,7 @@ docker tag public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:latest vllm-cpu-env
 
 ```bash
 docker run -d --rm -p 8000:8000 \
-    --name vllm-lighton-ocr-1B \
+    --name vllm-lightonocr-3-4b \
     --security-opt seccomp=unconfined \
     --cap-add SYS_NICE \
     --shm-size=8g \
@@ -35,7 +37,7 @@ docker run -d --rm -p 8000:8000 \
     -e VLLM_ALLOW_LONG_MAX_MODEL_LEN=1 \
     -e LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4:/opt/venv/lib/libiomp5.so:${LD_PRELOAD}" \
     vllm-cpu-env \
-    lightonai/LightOnOCR-2-1B \
+    lightonai/LightOnOCR-3-4B \
     --host 0.0.0.0 \
     --port 8000 \
     --limit-mm-per-prompt '{"image": 1}' \
@@ -59,12 +61,44 @@ Verify the model is up before submitting PDFs:
 
 ```bash
 curl -s http://localhost:8000/v1/models | jq
-# → should list "lightonai/LightOnOCR-2-1B"
+# → should list "lightonai/LightOnOCR-3-4B"
 ```
 
 ---
 
-## Before you start: bind-mount permissions
+## Run the async API with Python (no Docker)
+
+From the IIL-Benchmarking repository root:
+
+```bash
+cd AIComps/input-handlers/pdf/parsers/docling/async
+```
+
+With `uv` and Git installed, create a Python 3.12 environment. The requirements fetch [tree-parser](https://github.com/navchetna/tree-parser) at a pinned commit and install Docling `2.156.x` for `lightonocr_markdown`. No local parser checkout is needed.
+
+```bash
+uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install -r requirements.txt --torch-backend=cpu
+```
+
+Start the API in the foreground. `VLM_URL` points to the **model server**; port `8001` is for the **PDF API**. Keep one Uvicorn worker because the task executor and SQLite store assume a single process.
+
+```bash
+export VLM_URL=http://localhost:8000/v1/chat/completions
+export TASKS_DB_PATH="$PWD/tasks.db"
+export OUTPUTS_ROOT="$PWD/outputs"
+python -m uvicorn server.main:app --host 127.0.0.1 --port 8001 --workers 1
+```
+
+Open <http://127.0.0.1:8001/docs>, or submit a PDF from another terminal and poll using the returned `task_id`:
+
+```bash
+curl -fsS -F "user=$USER" -F 'file=@/path/to/document.pdf' http://localhost:8001/api/convert
+curl -fsS http://localhost:8001/api/poll/REPLACE_WITH_TASK_ID
+```
+
+## Docker Compose: bind-mount permissions
 
 The container writes artifacts to `./outputs` on the host. To avoid
 `PermissionError: [Errno 13] Permission denied: 'outputs/<user>'`, the
